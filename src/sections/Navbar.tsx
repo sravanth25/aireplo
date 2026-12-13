@@ -7,6 +7,7 @@ import type { Page } from '@/lib/router'
 
 const links = [
   ['Features', '/#features'],
+  ['Social', '/#social'],
   ['White-label', '/#white-label'],
   ['Pricing', '/#pricing'],
   ['Enterprise', '/#enterprise'],

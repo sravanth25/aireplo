@@ -2,7 +2,7 @@
 // The website, the AI chat and the WhatsApp bot all read prices from here.
 export const brand = {
   name: 'Aireplo',
-  tagline: 'AI-powered WhatsApp Business platform, under your brand',
+  tagline: 'AI-powered WhatsApp & social media platform, under your brand',
   // WhatsApp number (country code, digits only) that receives requirement forms
   whatsapp: '17112330377',
   email: 'sanasravanth25@gmail.com',
@@ -34,6 +34,17 @@ export const pricingNote = {
   short: 'One-time payment',
   full: 'All prices are one-time charges. Maintenance after handover (hosting, updates and support) is not included and is billed separately.',
   meta: 'WhatsApp message charges are billed by Meta directly to your own account, at Meta’s rates.',
+  social: 'Ad spend is paid to Meta directly from your own ad account. AI image and video generation uses AI credits, bought separately; uploading your own images and videos is free.',
+}
+
+// Social media suite, included in the package
+export const social = {
+  platforms: ['Facebook', 'Instagram', 'LinkedIn'],
+  features: [
+    'Connect Facebook, Instagram & LinkedIn: post to all at once, or to each one separately, now or scheduled',
+    'AI-run Meta ads: give a topic or your content and the AI writes the ads, picks the audience, sets up the campaign and optimises it; you approve before anything goes live',
+    'AI image & video studio: create posters, product shots and short videos from a prompt (uses AI credits, bought separately), or upload your own for free',
+  ],
 }
 
 // One package for everyone, plus extra features at a flat price each.
@@ -47,6 +58,9 @@ export const plan = {
     'Your own Meta app, built for you',
     '1 WhatsApp number connected',
     'Branded dashboard: team inbox & broadcasts',
+    'Social media hub: post to Facebook, Instagram & LinkedIn',
+    'AI-run Meta ads, from setup to optimisation',
+    'AI image & video studio (AI credits sold separately)',
     '5 message templates approved',
     'Team training call',
     '30 days of support',

@@ -1,7 +1,7 @@
 // Search and AI visibility for every page: titles, descriptions, structured data (JSON-LD),
 // plus the generated robots.txt, sitemap.xml, llms.txt, llms-full.txt and markdown page copies.
 // Everything reads from brand.ts, so prices and contact details stay in sync with the site.
-import { brand, enterprise, extras, featurePrice, inr, partner, plan, pricingNote } from './brand'
+import { brand, enterprise, extras, featurePrice, inr, partner, plan, pricingNote, social } from './brand'
 import { faqs } from './sections/Faq'
 import { partnerFaqs } from './pages/Partners'
 import { compareRows } from './sections/Compare'
@@ -86,7 +86,7 @@ const service = (): Json => ({
   '@type': 'Service',
   '@id': abs('/#service'),
   name: 'WhatsApp Business API setup with your own Meta app and branded dashboard',
-  serviceType: ['WhatsApp Business API setup', 'WhatsApp marketing platform', 'WhatsApp AI chatbot', 'White-label WhatsApp dashboard'],
+  serviceType: ['WhatsApp Business API setup', 'WhatsApp marketing platform', 'WhatsApp AI chatbot', 'White-label WhatsApp dashboard', 'Social media management', 'AI Meta ads management', 'AI image and video generation'],
   description: `One-time project: ${brand.name} sets up Facebook Business and Meta verification, builds the client’s own Meta app for WhatsApp, connects the number, gets templates approved and delivers a branded dashboard with team inbox, broadcasts, chatbots and an AI agent. ${pricingNote.full}`,
   provider: { '@id': ORG_ID },
   areaServed: { '@type': 'Country', name: 'India' },
@@ -448,6 +448,10 @@ ${steps.map((s, i) => `${i + 1}. **${s.title}.** ${s.body}`).join('\n')}
 - WhatsApp catalog and in-chat payments (Razorpay).
 - Click-to-WhatsApp ads tracking, analytics, open API and webhooks.
 - Integrations: Shopify, WooCommerce, Razorpay, Google Sheets, Zoho CRM, HubSpot, Zapier and more.
+
+## Social media suite (included in the package)
+${social.features.map((f) => `- ${f}.`).join('\n')}
+- ${pricingNote.social}
 
 ## Pricing (one-time)
 ${pkgLines()}

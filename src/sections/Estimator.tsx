@@ -42,7 +42,7 @@ export function Estimator() {
                 <span className="grid size-5 shrink-0 place-items-center rounded-md border border-brand bg-brand text-ink"><Check className="size-3.5" strokeWidth={3} /></span>
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold text-white">{plan.name}</span>
-                  <span className="block text-xs text-white/50">Setup, your own Meta app, 1 number, branded inbox & broadcasts, 5 templates, 30 days support</span>
+                  <span className="block text-xs text-white/50">Setup, your own Meta app, 1 number, branded inbox & broadcasts, social media hub, AI Meta ads & AI studio, 5 templates, 30 days support</span>
                 </span>
               </span>
               <span className="shrink-0 text-lg font-bold text-white tabular-nums">{inr(plan.price)}</span>

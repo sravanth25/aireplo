@@ -21,7 +21,7 @@ export function Hero() {
             <span className="bg-gradient-to-r from-brand via-emerald-300 to-brand-2 bg-clip-text text-transparent">under your brand.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-base text-white/65 sm:text-lg">
-            Broadcasts, shared inbox, no-code chatbots and an AI agent — delivered as a dashboard with <b className="text-white">your logo, your colors, your domain</b>. We set up everything, from Facebook to your own Meta app, and you <b className="text-white">pay once</b>.
+            WhatsApp broadcasts, shared inbox, chatbots and an AI agent, plus Facebook, Instagram & LinkedIn posting and AI-run Meta ads — delivered as one dashboard with <b className="text-white">your logo, your colors, your domain</b>. We set up everything, from Facebook to your own Meta app, and you <b className="text-white">pay once</b>.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <ShimmerButton href="#contact">Get your branded dashboard <ArrowRight className="size-4" /></ShimmerButton>

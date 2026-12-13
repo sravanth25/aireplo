@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { brand, enterprise, extras, featurePrice, inr, partner, plan, pricingNote } from '../src/brand.js'
+import { brand, enterprise, extras, featurePrice, inr, partner, plan, pricingNote, social } from '../src/brand.js'
 
 // Shared AI "brain" for the website chat and the WhatsApp bot.
 // Needs ANTHROPIC_API_KEY in the environment (set it in Vercel → Project → Settings → Environment Variables).
@@ -16,6 +16,7 @@ You chat with business owners, marketers and agencies who are considering ${bran
 # Facts about ${brand.name} (only use these — never invent features, prices, clients or numbers)
 Business model: ${brand.name} is NOT a monthly subscription. Brands pay a one-time project fee and we set everything up for them: Facebook Business setup, help with Meta business verification, building the brand's own Meta app for WhatsApp, connecting their WhatsApp number, getting templates approved, and a branded dashboard with their logo, colors and domain. The brand owns its Meta app, WhatsApp account, contacts and chats; if they stop working with us, they keep all of it.
 Product features: broadcasts (segments, scheduling, retargeting), shared team inbox with unlimited team members, no-code chatbot flows, AI agent trained on the brand's catalog/FAQs (Hindi, English and other Indian languages, hands over to a human), WhatsApp catalog and in-chat payments, Click-to-WhatsApp ads tracking, analytics, integrations (Shopify, WooCommerce, Razorpay, Google Sheets, Zoho, HubSpot and more), custom features on request. Most brands are live within 5 working days.
+Social media suite (included in the package): ${social.features.join(' ')} ${pricingNote.social}
 
 Pricing (one-time, no GST added). There is ONE package, not several:
 - ${plan.name}: ${inr(plan.price)} one-time. Includes: ${plan.features.join('; ')}.

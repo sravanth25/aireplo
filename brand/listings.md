@@ -65,6 +65,9 @@ Prices match `src/brand.ts`. If you change prices there, update this file too.
 - Multiple numbers and brands (Enterprise)
 - Single sign-on, roles and audit logs (Enterprise)
 - Partner program for agencies (resell under your brand)
+- Social media hub: post to Facebook, Instagram & LinkedIn together or separately, now or scheduled
+- AI-run Meta ads: AI writes, targets, launches and optimises ads from your topic or content (you approve; ad spend paid to Meta)
+- AI image & video studio (AI credits sold separately; uploading your own media is free)
 
 ## Pricing (enter as "one-time payment")
 
