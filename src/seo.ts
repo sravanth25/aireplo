@@ -344,6 +344,7 @@ export function headFor(r: Route): string {
     ...(r.notFound
       ? []
       : [`<link rel="canonical" href="${url}" />`, `<link rel="alternate" hreflang="en-IN" href="${url}" />`, `<link rel="alternate" hreflang="x-default" href="${url}" />`]),
+    `<link rel="alternate" type="application/rss+xml" title="${esc(brand.name)} guides" href="${abs('/blog/rss.xml')}" />`,
     r.md ? `<link rel="alternate" type="text/markdown" href="${abs(r.md)}" title="${esc(r.title)} (markdown)" />` : '',
     `<link rel="describedby" type="text/markdown" href="${abs('/llms.txt')}" />`,
     `<meta property="og:type" content="website" />`,
@@ -399,6 +400,34 @@ Sitemap: ${abs('/sitemap.xml')}
 }
 
 // ---------- sitemap.xml ----------
+/** RSS feed of the guides, newest first */
+export function rssXml(): string {
+  const x = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const items = pagesOfKind('guide')
+    .map(
+      (p) => `    <item>
+      <title>${x(plain(p.h1))}</title>
+      <link>${abs(p.path)}</link>
+      <guid isPermaLink="true">${abs(p.path)}</guid>
+      <pubDate>${new Date(p.published + 'T09:00:00+05:30').toUTCString()}</pubDate>
+      <description>${x(plain(p.description))}</description>
+    </item>`,
+    )
+    .join('\n')
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${x(brand.name)} guides</title>
+    <link>${abs('/blog')}</link>
+    <atom:link href="${abs('/blog/rss.xml')}" rel="self" type="application/rss+xml" />
+    <description>${x(hubOfKind('guide').description)}</description>
+    <language>en-in</language>
+${items}
+  </channel>
+</rss>
+`
+}
+
 export function sitemapXml(date = new Date()): string {
   const day = date.toISOString().slice(0, 10)
   const entries = [
@@ -555,6 +584,7 @@ export function extraFiles(date = new Date()): Record<string, string> {
   return {
     'robots.txt': robotsTxt(),
     'sitemap.xml': sitemapXml(date),
+    'blog/rss.xml': rssXml(),
     'llms.txt': llmsTxt(),
     'llms-full.txt': llmsFullTxt(),
     'index.md': homeMd(),
@@ -612,7 +642,11 @@ export function llmsFullTxt(): string {
 
 // The footer keeps its own short list of content links; stop the build if it no longer matches the pages.
 for (const c of contentLinks) {
-  const want = JSON.stringify([...pagesOfKind(c.kind).map((p) => [p.name, p.path]), [c.all[0], hubOfKind(c.kind).path]])
-  const have = JSON.stringify([...c.pages, c.all])
-  if (want !== have) throw new Error(`src/content/links.ts is out of date for "${c.kind}".\nExpected: ${want}`)
+  const pages = new Map(pagesOfKind(c.kind).map((p) => [p.path, p.name]))
+  if (c.all[1] !== hubOfKind(c.kind).path) throw new Error(`src/content/links.ts: wrong hub link for "${c.kind}"`)
+  for (const [name, path] of c.pages) {
+    if (pages.get(path) !== name) throw new Error(`src/content/links.ts is out of date for "${c.kind}": ${name} (${path}) should be ${pages.get(path) ?? 'a real page'}`)
+  }
+  // comparisons and industries list every page; guides list a few picks
+  if (c.kind !== 'guide' && c.pages.length !== pages.size) throw new Error(`src/content/links.ts is missing pages for "${c.kind}"`)
 }

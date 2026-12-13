@@ -195,7 +195,10 @@ function HubView({ hub }: { hub: Hub }) {
         <div className={cn('grid gap-4', pages.length === 4 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3')}>
           {pages.map((p) => (
             <a key={p.path} href={p.path} className="group flex h-full flex-col rounded-2xl border border-line bg-panel p-6 transition-colors hover:border-brand/40">
-              <Icon className="size-5 text-brand" aria-hidden="true" />
+              <div className="flex items-center justify-between gap-3">
+                <Icon className="size-5 text-brand" aria-hidden="true" />
+                {hub.kind === 'guide' && <span className="text-xs text-white/40">{p.eyebrow} · {formatDate(p.published)}</span>}
+              </div>
               <h2 className="mt-4 text-lg font-semibold text-white">{p.h1}</h2>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-white/60">{p.description}</p>
               <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">

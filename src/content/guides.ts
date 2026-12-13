@@ -11,11 +11,11 @@ export const guidesHub: Hub = {
   path: '/blog',
   kind: 'guide',
   name: 'Guides',
-  title: 'WhatsApp Business API Guides for India | Aireplo',
-  description: 'Guides to the WhatsApp Business API in India: setup step by step, Meta’s 2026 message pricing in rupees, and when to move from the WhatsApp Business app.',
+  title: 'WhatsApp & AI Marketing Guides for Business | Aireplo',
+  description: 'Practical guides for Indian businesses: WhatsApp Business API setup and pricing, WhatsApp AI agents, AI video ads, AI product photos and AI prompts.',
   eyebrow: 'Guides',
-  h1: 'WhatsApp Business API guides',
-  intro: 'Clear, up-to-date answers to the questions Indian businesses ask before they start with the WhatsApp Business API. Every number is checked against Meta’s official documentation.',
+  h1: 'Guides: WhatsApp, AI and social media marketing',
+  intro: 'Practical, up-to-date guides for Indian businesses: the WhatsApp Business API, WhatsApp AI agents, and how to use AI for videos, images and social media posts. Facts and prices are checked against official sources.',
 }
 
 export const guidePages: ContentPage[] = [
