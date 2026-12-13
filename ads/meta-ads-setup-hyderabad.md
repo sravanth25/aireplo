@@ -5,7 +5,7 @@ Goal: leads (free demo requests) for Aireplo from Hyderabad businesses, starting
 ## 1. Before you start
 - Facebook Page + Instagram account for Aireplo, both connected in Meta Business Suite.
 - Payment method added in Ads Manager.
-- Privacy policy URL for the lead form: https://aireplo.vercel.app/privacy (fill in the business name and address placeholders first).
+- Privacy policy URL for the lead form: https://aireplo.com/privacy (fill in the business name and address placeholders first).
 - Special ad category: **None**. Aireplo sells software to businesses; it does not advertise homes. If Meta auto-flags the real estate videos as "Housing", request a review and explain it is a B2B software ad.
 
 ## 2. Campaign structure

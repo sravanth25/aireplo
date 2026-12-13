@@ -1,4 +1,28 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "aireplo.vercel.app"
+        }
+      ],
+      "destination": "https://aireplo.com/$1",
+      "permanent": true
+    },
+    {
+      "source": "/((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.aireplo.com"
+        }
+      ],
+      "destination": "https://aireplo.com/$1",
+      "permanent": true
+    }
+  ]
 }

@@ -10,7 +10,7 @@ Prices match `src/brand.ts`. If you change prices there, update this file too.
 | Field | Value |
 |---|---|
 | Product name | Aireplo |
-| Website | https://aireplo.vercel.app (switch to https://aireplo.com when the domain is live) |
+| Website | https://aireplo.com |
 | Tagline (≤ 60 chars) | WhatsApp Business API setup, one-time fee, your brand |
 | Slogan | Sell. Support. Reply on WhatsApp. |
 | Company HQ | India (add city once registered) |
