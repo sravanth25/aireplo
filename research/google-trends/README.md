@@ -30,5 +30,7 @@ Posts live in `src/content/ai-guides.ts` (AI and social topics) or `src/content/
 
 New posts appear automatically on /blog (newest first), in the sitemap, the RSS feed (/blog/rss.xml), llms.txt and as markdown copies. Run `node scripts/og-images.mjs` to make their share images.
 
+After the deploy is live, run `npm run indexnow` so Bing (used by ChatGPT search and Copilot) picks the new posts up within hours, and use Search Console's URL inspection → Request indexing for Google (used by Gemini).
+
 ## Posts from this folder
 - 2026-12-13: AI video ads for business · AI product photos & posters · WhatsApp AI agent for business · 40 AI prompts for social media posts
