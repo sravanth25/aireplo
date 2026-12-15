@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto'
+import { hmacSha256Hex, safeEqual } from './crypto.js'
 
 // Thin client for Meta's WhatsApp Cloud API.
 // Env: WHATSAPP_TOKEN (permanent System User token), WHATSAPP_PHONE_NUMBER_ID, GRAPH_API_VERSION (optional).
@@ -45,14 +45,11 @@ export function markReadAndTyping(messageId: string) {
 }
 
 /** Check that a webhook call really came from Meta (X-Hub-Signature-256 header, signed with your App Secret). */
-export function isFromMeta(rawBody: string, signature: string | null) {
+export async function isFromMeta(rawBody: string, signature: string | null) {
   const secret = process.env.WHATSAPP_APP_SECRET
   if (!secret) return true // not configured yet: allow, but set it before going live
   if (!signature?.startsWith('sha256=')) return false
-  const expected = createHmac('sha256', secret).update(rawBody).digest('hex')
-  const a = Buffer.from(signature.slice(7), 'hex')
-  const b = Buffer.from(expected, 'hex')
-  return a.length === b.length && timingSafeEqual(a, b)
+  return safeEqual(signature.slice(7).toLowerCase(), await hmacSha256Hex(secret, rawBody))
 }
 
 // Shape of the parts of Meta's webhook payload we use

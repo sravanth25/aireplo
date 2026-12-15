@@ -1,4 +1,4 @@
-import { waitUntil } from '@vercel/functions'
+import { waitUntil as vercelWaitUntil } from '@vercel/functions'
 import { cleanHistory, getReply } from '../server/agent.js'
 import { extractMessages, isFromMeta, markReadAndTyping, messageText, sendText } from '../server/whatsapp.js'
 import { store, wantsHuman } from '../server/store.js'
@@ -50,9 +50,11 @@ async function handle(from: string, messageId: string, text: string, name?: stri
 }
 
 // Meta calls POST for every incoming message. Answer 200 fast, then reply in the background.
-export async function POST(request: Request) {
+// `waitUntil` keeps the background reply running after the response: Vercel's by default, Cloudflare's when passed in.
+export async function POST(request: Request, opts: { waitUntil?: (p: Promise<unknown>) => void } = {}) {
+  const waitUntil = opts.waitUntil ?? vercelWaitUntil
   const raw = await request.text()
-  if (!isFromMeta(raw, request.headers.get('x-hub-signature-256'))) return new Response('Bad signature', { status: 401 })
+  if (!(await isFromMeta(raw, request.headers.get('x-hub-signature-256')))) return new Response('Bad signature', { status: 401 })
 
   let body: unknown
   try {

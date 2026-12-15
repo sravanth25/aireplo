@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from 'node:crypto'
+import { safeEqual, sha256Hex } from '../server/crypto.js'
 import { canReply, hasDatabase, store } from '../server/store.js'
 import { sendText } from '../server/whatsapp.js'
 
@@ -11,18 +11,16 @@ import { sendText } from '../server/whatsapp.js'
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
 
-const digest = (s: string) => createHash('sha256').update(s).digest()
-
 async function authorize(request: Request): Promise<Response | null> {
   const password = process.env.INBOX_PASSWORD
-  if (!password) return json({ error: 'The inbox is not set up yet. Add INBOX_PASSWORD in Vercel → Settings → Environment Variables, then redeploy.' }, 503)
+  if (!password) return json({ error: 'The inbox is not set up yet. Add INBOX_PASSWORD to the hosting settings (environment variables), then redeploy.' }, 503)
   const given = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '')
-  if (!given || !timingSafeEqual(digest(given), digest(password))) {
+  if (!given || !safeEqual(await sha256Hex(given), await sha256Hex(password))) {
     await new Promise((r) => setTimeout(r, 600)) // slow down password guessing
     return json({ error: 'Wrong password.' }, 401)
   }
   // without a database the inbox would be empty after every restart (allowed only in local tests)
-  if (!hasDatabase && process.env.NODE_ENV === 'production') return json({ error: 'No database connected. Add a Neon database in Vercel → Storage.' }, 503)
+  if (!hasDatabase && process.env.NODE_ENV === 'production') return json({ error: 'No database connected. Add DATABASE_URL (your Neon connection string) to the hosting settings.' }, 503)
   return null
 }
 

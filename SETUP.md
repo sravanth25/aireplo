@@ -54,3 +54,14 @@ WhatsApp → **API Setup → Add phone number**. Use a number that is not on the
 - **Human handover:** the bot tells customers a person will reply, but there is no team inbox yet. That inbox is part of the Aireplo dashboard (next build).
 - **Costs:** Claude API is billed per use. Replies to customers who message you first are free or very cheap under Meta's pricing.
 - **Test without real keys:** `npm run test:api` runs the endpoints against a fake Claude API and a fake WhatsApp API.
+
+## Hosting on Cloudflare Pages
+
+The site also runs on Cloudflare Pages (build command `npm run build`, output folder `dist`).
+The server routes live in `functions/api/` and reuse the same code as `api/` (Vercel).
+
+In Cloudflare → Workers & Pages → your project → Settings → Variables and Secrets, add (as **Secrets**):
+`ANTHROPIC_API_KEY`, `DATABASE_URL` (Neon connection string), `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`,
+`WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `INBOX_PASSWORD`. Then redeploy.
+In Meta → WhatsApp → Configuration, set the webhook Callback URL to `https://<your domain>/api/whatsapp`.
+The database stays on Neon; nothing needs moving.
