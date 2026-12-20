@@ -14,7 +14,7 @@ export const brand = {
   whatsappDisplay: '+1 711-233-0377',
   currency: '₹',
   // Public address of the website
-  siteUrl: 'https://aireplo.com',
+  siteUrl: 'https://aireplo.si',
 }
 
 export const inr = (n: number) => brand.currency + n.toLocaleString('en-IN')

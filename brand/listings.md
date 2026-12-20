@@ -10,11 +10,11 @@ Prices match `src/brand.ts`. If you change prices there, update this file too.
 | Field | Value |
 |---|---|
 | Product name | Aireplo |
-| Website | https://aireplo.com |
+| Website | https://aireplo.si |
 | Tagline (≤ 60 chars) | WhatsApp Business API setup, one-time fee, your brand |
 | Slogan | Sell. Support. Reply on WhatsApp. |
 | Company HQ | India (add city once registered) |
-| Support email | sanasravanth25@gmail.com (switch to hello@aireplo.com when the domain is live) |
+| Support email | sanasravanth25@gmail.com (switch to hello@aireplo.si once a domain mailbox is set up) |
 | Languages | English, Hindi (AI agent replies in both) |
 | Deployment | Cloud (web app), optional customer's own cloud (Enterprise) |
 | Logo | `brand/icon-1024.png` (square), `brand/logo-light.png` / `brand/logo-dark.png` |
@@ -99,7 +99,7 @@ Wati, AiSensy, Interakt, Gallabox, DoubleTick
 5. **Keep it honest:** use only real screenshots and real reviews. Don't post reviews yourself or pay for them; both sites ban that.
 
 ### Before you submit
-- [ ] Domain aireplo.com live and a hello@aireplo.com mailbox working
+- [ ] A hello@aireplo.si mailbox working (aireplo.si is live)
 - [ ] Legal pages completed (business name, address, Grievance Officer)
 - [ ] Real WhatsApp business number on the site
 - [ ] 4 to 6 clean screenshots (1280×800)

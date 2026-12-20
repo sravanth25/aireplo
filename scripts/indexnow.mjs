@@ -2,8 +2,8 @@
 // so ChatGPT search and Copilot, which use Bing's index, pick them up fast.
 // Run after a deploy:  node scripts/indexnow.mjs            (every URL in the live sitemap)
 //                      node scripts/indexnow.mjs /blog/x /   (only these paths)
-const KEY = '0da98367227af7bb4c58a28a5214805f' // also served at https://aireplo.com/0da98367227af7bb4c58a28a5214805f.txt
-const HOST = 'aireplo.com'
+const KEY = '0da98367227af7bb4c58a28a5214805f' // also served at https://aireplo.si/0da98367227af7bb4c58a28a5214805f.txt
+const HOST = 'aireplo.si'
 
 const paths = process.argv.slice(2)
 let urlList

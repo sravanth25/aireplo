@@ -16,7 +16,7 @@ Until the key is set, the website chat runs in **demo mode** with scripted answe
 3. In **Project → Settings → Environment Variables**, add:
    - `ANTHROPIC_API_KEY`: create one at [console.anthropic.com](https://console.anthropic.com) → API Keys. Add some credit under Billing.
 4. Click **Deployments → … → Redeploy**. The website chat now uses the live AI.
-5. Later: **Settings → Domains** → add `aireplo.com` once you own it.
+5. The live site runs on Cloudflare Pages at **aireplo.si** (see "Hosting on Cloudflare Pages" below).
 
 ## Step 2 — Meta WhatsApp setup (1–2 hours, plus Meta review)
 
