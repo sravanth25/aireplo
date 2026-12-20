@@ -60,8 +60,13 @@ WhatsApp → **API Setup → Add phone number**. Use a number that is not on the
 The site also runs on Cloudflare Pages (build command `npm run build`, output folder `dist`).
 The server routes live in `functions/api/` and reuse the same code as `api/` (Vercel).
 
-In Cloudflare → Workers & Pages → your project → Settings → Variables and Secrets, add (as **Secrets**):
-`ANTHROPIC_API_KEY`, `DATABASE_URL` (Neon connection string), `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`,
-`WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `INBOX_PASSWORD`. Then redeploy.
-In Meta → WhatsApp → Configuration, set the webhook Callback URL to `https://<your domain>/api/whatsapp`.
-The database stays on Neon; nothing needs moving.
+**Database (Cloudflare D1):** Storage & Databases → D1 → Create database (e.g. `aireplo`). Then in the Pages
+project → Settings → Bindings → Add → D1 database: variable name **`DB`**, pick the database, for Production
+(and Preview). The tables are created automatically on the first message. (Neon still works if you set
+`DATABASE_URL` and no D1 binding.)
+
+**Secrets:** Settings → Variables and Secrets, add as Secrets: `ANTHROPIC_API_KEY`, `WHATSAPP_TOKEN`,
+`WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `INBOX_PASSWORD`. Then redeploy.
+
+**Meta:** WhatsApp → Configuration → Callback URL `https://<your domain>/api/whatsapp`, same verify token,
+subscribe to "messages".

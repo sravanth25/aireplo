@@ -8,4 +8,6 @@ export function useEnv(env: Record<string, unknown>) {
   g.process.env ??= {}
   for (const [k, v] of Object.entries(env)) if (typeof v === 'string') g.process.env[k] = v
   g.process.env.NODE_ENV ??= 'production'
+  // D1 database binding (Settings → Bindings → D1 database, variable name DB)
+  if (env.DB && typeof env.DB === 'object') (globalThis as unknown as { __AIREPLO_D1__?: unknown }).__AIREPLO_D1__ = env.DB
 }

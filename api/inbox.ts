@@ -20,7 +20,7 @@ async function authorize(request: Request): Promise<Response | null> {
     return json({ error: 'Wrong password.' }, 401)
   }
   // without a database the inbox would be empty after every restart (allowed only in local tests)
-  if (!hasDatabase && process.env.NODE_ENV === 'production') return json({ error: 'No database connected. Add DATABASE_URL (your Neon connection string) to the hosting settings.' }, 503)
+  if (!hasDatabase() && process.env.NODE_ENV === 'production') return json({ error: 'No database connected. On Cloudflare, add a D1 database binding named DB to the Pages project (or set DATABASE_URL for Neon).' }, 503)
   return null
 }
 

@@ -1,9 +1,10 @@
 import { neon } from '@neondatabase/serverless'
 import type { ChatTurn } from './agent.js'
 
-// Conversation storage for the WhatsApp bot and the team inbox.
-// Uses the Neon Postgres database when DATABASE_URL is set (Vercel → Storage),
-// otherwise an in-memory store (local tests; data is lost on restart).
+// Conversation storage for the WhatsApp bot and the team inbox. Picks, on first use:
+//   1. Cloudflare D1, when the Pages project has a D1 binding named DB (recommended on Cloudflare)
+//   2. Neon Postgres, when DATABASE_URL is set
+//   3. an in-memory store otherwise (local tests; data is lost on restart)
 
 export type Contact = {
   phone: string
@@ -138,6 +139,126 @@ function pgStore(url: string): Store {
   }
 }
 
+// ---------- Cloudflare D1 (SQLite) ----------
+// The parts of Cloudflare's D1 binding that we use (kept local to avoid a types dependency)
+type D1Stmt = {
+  bind(...values: unknown[]): D1Stmt
+  run(): Promise<unknown>
+  all<T = Record<string, unknown>>(): Promise<{ results: T[] }>
+  first<T = Record<string, unknown>>(): Promise<T | null>
+}
+export type D1Like = { prepare(sql: string): D1Stmt; batch(statements: D1Stmt[]): Promise<unknown> }
+
+function d1Store(db: D1Like): Store {
+  let ready: Promise<unknown> | null = null
+  const schema = () =>
+    (ready ??= db
+      .batch([
+        db.prepare(`create table if not exists contacts (
+          phone text primary key,
+          name text,
+          last_message text,
+          last_message_at text,
+          last_inbound_at text,
+          unread integer not null default 0,
+          bot_paused integer not null default 0,
+          needs_human integer not null default 0,
+          created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        )`),
+        db.prepare(`create table if not exists messages (
+          id integer primary key autoincrement,
+          phone text not null,
+          sender text not null,
+          body text not null,
+          wa_id text unique,
+          created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        )`),
+        db.prepare('create index if not exists messages_phone_id on messages (phone, id)'),
+      ])
+      .catch((e) => {
+        ready = null // retry on next call
+        throw e
+      }))
+  const now = () => new Date().toISOString()
+  const flag = (v: boolean | undefined) => (v === undefined ? null : v ? 1 : 0)
+  const contactRow = (r: Record<string, unknown>): Contact => ({
+    phone: r.phone as string,
+    name: (r.name as string) ?? null,
+    lastMessage: (r.last_message as string) ?? null,
+    lastMessageAt: (r.last_message_at as string) ?? null,
+    lastInboundAt: (r.last_inbound_at as string) ?? null,
+    unread: Number(r.unread ?? 0),
+    botPaused: !!r.bot_paused,
+    needsHuman: !!r.needs_human,
+  })
+
+  return {
+    async saveInbound({ phone, name, waId, body }) {
+      await schema()
+      const t = now()
+      const inserted = await db
+        .prepare("insert into messages (phone, sender, body, wa_id, created_at) values (?, 'customer', ?, ?, ?) on conflict (wa_id) do nothing returning id")
+        .bind(phone, body, waId, t)
+        .first()
+      if (!inserted) return false
+      await db
+        .prepare(`insert into contacts (phone, name, last_message, last_message_at, last_inbound_at, unread) values (?, ?, ?, ?, ?, 1)
+          on conflict (phone) do update set
+            name = coalesce(excluded.name, contacts.name),
+            last_message = excluded.last_message,
+            last_message_at = excluded.last_message_at,
+            last_inbound_at = excluded.last_inbound_at,
+            unread = contacts.unread + 1`)
+        .bind(phone, name ?? null, body, t, t)
+        .run()
+      return true
+    },
+    async saveOutbound({ phone, sender, body, waId }) {
+      await schema()
+      const t = now()
+      await db.prepare('insert into messages (phone, sender, body, wa_id, created_at) values (?, ?, ?, ?, ?) on conflict (wa_id) do nothing').bind(phone, sender, body, waId ?? null, t).run()
+      await db
+        .prepare('insert into contacts (phone, last_message, last_message_at) values (?, ?, ?) on conflict (phone) do update set last_message = excluded.last_message, last_message_at = excluded.last_message_at')
+        .bind(phone, body, t)
+        .run()
+    },
+    async history(phone, limit = 20) {
+      await schema()
+      const { results } = await db.prepare('select sender, body from (select id, sender, body from messages where phone = ? order by id desc limit ?) order by id').bind(phone, limit).all()
+      return results.map((r) => toTurn(r.sender as string, r.body as string))
+    },
+    async contact(phone) {
+      await schema()
+      const r = await db.prepare('select * from contacts where phone = ?').bind(phone).first()
+      return r ? contactRow(r) : null
+    },
+    async contacts() {
+      await schema()
+      const { results } = await db.prepare('select * from contacts order by last_message_at is null, last_message_at desc limit 500').all()
+      return results.map(contactRow)
+    },
+    async messages(phone) {
+      await schema()
+      const { results } = await db.prepare('select * from (select id, phone, sender, body, created_at from messages where phone = ? order by id desc limit 300) order by id').bind(phone).all()
+      return results.map((r) => ({ id: Number(r.id), phone: r.phone as string, sender: r.sender as Sender, body: r.body as string, createdAt: r.created_at as string }))
+    },
+    async markRead(phone) {
+      await schema()
+      await db.prepare('update contacts set unread = 0 where phone = ?').bind(phone).run()
+    },
+    async setFlags(phone, { botPaused, needsHuman }) {
+      await schema()
+      await db
+        .prepare(`insert into contacts (phone, bot_paused, needs_human) values (?, ?, ?)
+          on conflict (phone) do update set
+            bot_paused = coalesce(?, contacts.bot_paused),
+            needs_human = coalesce(?, contacts.needs_human)`)
+        .bind(phone, flag(botPaused) ?? 0, flag(needsHuman) ?? 0, flag(botPaused), flag(needsHuman))
+        .run()
+    },
+  }
+}
+
 // ---------- In-memory (no database configured) ----------
 function memoryStore(): Store {
   const contacts = new Map<string, Contact>()
@@ -192,8 +313,32 @@ function memoryStore(): Store {
   }
 }
 
-export const hasDatabase = !!process.env.DATABASE_URL
-export const store: Store = process.env.DATABASE_URL ? pgStore(process.env.DATABASE_URL) : memoryStore()
+// Cloudflare passes the D1 binding per request; functions/api/_env.ts puts it here before the code runs.
+const d1Binding = () => (globalThis as unknown as { __AIREPLO_D1__?: D1Like }).__AIREPLO_D1__
+
+/** True when chats are saved in a real database (D1 or Neon), not just in memory. */
+export const hasDatabase = () => !!d1Binding() || !!process.env.DATABASE_URL
+
+let chosen: Store | null = null
+const pick = () => {
+  if (!chosen) {
+    const d1 = d1Binding()
+    chosen = d1 ? d1Store(d1) : process.env.DATABASE_URL ? pgStore(process.env.DATABASE_URL) : memoryStore()
+  }
+  return chosen
+}
+
+/** The store, chosen on first use (so Cloudflare's per-request settings are in place by then). */
+export const store: Store = {
+  saveInbound: (m) => pick().saveInbound(m),
+  saveOutbound: (m) => pick().saveOutbound(m),
+  history: (p, l) => pick().history(p, l),
+  contact: (p) => pick().contact(p),
+  contacts: () => pick().contacts(),
+  messages: (p) => pick().messages(p),
+  markRead: (p) => pick().markRead(p),
+  setFlags: (p, f) => pick().setFlags(p, f),
+}
 
 /** Meta only allows free-form replies within 24 hours of the customer's last message. */
 export function canReply(c: Contact | null) {
