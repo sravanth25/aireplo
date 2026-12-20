@@ -13,6 +13,7 @@ export const pageSources: Record<Page, string> = {
   inbox: 'src/pages/Inbox.tsx',
   content: 'src/pages/Content.tsx',
   pay: 'src/pages/Pay.tsx',
+  pricing: 'src/pages/PricingPage.tsx',
   notfound: 'src/pages/NotFound.tsx',
 }
 
@@ -23,6 +24,7 @@ const loaders: Record<Page, () => Promise<PageComponent>> = {
   inbox: () => import('./Inbox').then((m) => m.Inbox),
   content: () => import('./Content').then((m) => m.Content),
   pay: () => import('./Pay').then((m) => m.Pay),
+  pricing: () => import('./PricingPage').then((m) => m.PricingPage),
   notfound: () => import('./NotFound').then((m) => m.NotFound),
 }
 

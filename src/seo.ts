@@ -1,7 +1,8 @@
 // Search and AI visibility for every page: titles, descriptions, structured data (JSON-LD),
 // plus the generated robots.txt, sitemap.xml, llms.txt, llms-full.txt and markdown page copies.
 // Everything reads from brand.ts, so prices and contact details stay in sync with the site.
-import { brand, enterprise, extras, featurePrice, inr, partner, plan, pricingNote, social } from './brand'
+import { aiAgentPrice, brand, enterprise, extras, featurePrice, inr, leadEngine, monthlyPlans, partner, plan, priceOf, pricingNote, social } from './brand'
+import { pricingFaqs } from './content/pricing'
 import { faqs } from './sections/Faq'
 import { partnerFaqs } from './pages/Partners'
 import { compareRows } from './sections/Compare'
@@ -78,9 +79,33 @@ const offer = (name: string, price: number, description: string): Json => ({
   // no billing period = one-time charge
   priceSpecification: { '@type': 'PriceSpecification', price, priceCurrency: 'INR' },
   availability: 'https://schema.org/InStock',
-  url: abs('/#pricing'),
+  url: abs('/pricing'),
   seller: { '@id': ORG_ID },
 })
+
+// a monthly plan: billed every month
+const monthlyOffer = (name: string, price: number, description: string): Json => ({
+  '@type': 'Offer',
+  name,
+  description,
+  price,
+  priceCurrency: 'INR',
+  priceSpecification: { '@type': 'UnitPriceSpecification', price, priceCurrency: 'INR', unitCode: 'MON', referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' } },
+  availability: 'https://schema.org/InStock',
+  url: abs('/pricing'),
+  seller: { '@id': ORG_ID },
+})
+
+const smallExtras = () => extras.filter((e) => priceOf(e) === featurePrice)
+
+const allOffers = (): Json[] => [
+  offer(plan.name, plan.price, `${plan.for}. ${plan.features.join('; ')}.`),
+  offer(leadEngine.name, leadEngine.price, `${leadEngine.for}. ${leadEngine.features.join('; ')}.`),
+  offer('AI agent (Hindi, English & Telugu)', aiAgentPrice, 'One-time add-on: a 24/7 WhatsApp AI agent trained on your business.'),
+  offer('Extra feature', featurePrice, `Each extra feature, one-time: ${smallExtras().map((e) => e.name + (e.unit ? ` (per ${e.unit})` : '')).join('; ')}.`),
+  ...monthlyPlans.map((m) => monthlyOffer(`${m.name} monthly plan`, m.price, `${m.from ? 'From ' : ''}${inr(m.price)}/month. ${m.for}: ${m.features.join('; ')}.`)),
+  { '@type': 'Offer', name: `${enterprise.name} package`, description: `Custom one-time pricing. ${enterprise.features.join('; ')}.`, seller: { '@id': ORG_ID } },
+]
 
 const service = (): Json => ({
   '@type': 'Service',
@@ -93,12 +118,8 @@ const service = (): Json => ({
   audience: { '@type': 'BusinessAudience', audienceType: 'Small and medium businesses, D2C brands, clinics, institutes, agencies' },
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
-    name: `${brand.name} one-time pricing`,
-    itemListElement: [
-      offer(plan.name, plan.price, `${plan.for}. ${plan.features.join('; ')}.`),
-      offer('Extra feature', featurePrice, `Each extra feature, one-time: ${extras.map((e) => e.name + (e.unit ? ` (per ${e.unit})` : '')).join('; ')}.`),
-      { '@type': 'Offer', name: `${enterprise.name} package`, description: `Custom one-time pricing. ${enterprise.features.join('; ')}.`, seller: { '@id': ORG_ID } },
-    ],
+    name: `${brand.name} pricing`,
+    itemListElement: allOffers(),
   },
 })
 
@@ -151,7 +172,7 @@ export const routes: Route[] = [
     path: '/',
     file: 'index.html',
     title: 'WhatsApp Business API Setup, One-Time Fee | Aireplo',
-    description: `Official WhatsApp Business API for your brand: your own Meta app, team inbox and broadcasts, set up for you. ${inr(plan.price)} one-time, extras ${inr(featurePrice)} each.`,
+    description: `Official WhatsApp Business API for your brand: your own Meta app, team inbox and broadcasts, set up for you. ${inr(plan.price)} one-time, AI agent ${inr(aiAgentPrice)}.`,
     md: '/index.md',
     priority: 1,
     card: { eyebrow: 'Official WhatsApp Business API', heading: 'WhatsApp Business API, under your brand' },
@@ -174,9 +195,28 @@ export const routes: Route[] = [
         serviceType: 'White-label WhatsApp reseller program',
         provider: { '@id': ORG_ID },
         areaServed: { '@type': 'Country', name: 'India' },
-        offers: offer('Per-client setup for partners', partner.perClientSetup, 'One-time per client. No monthly partner fee. Maintenance billed separately.'),
+        offers: offer('Per-client setup for partners', partner.perClientSetup, 'One-time per client. No monthly partner fee. Monthly plans optional.'),
       },
       faqPage(abs('/partners#faq'), partnerFaqs),
+    ],
+  },
+  {
+    path: '/pricing',
+    file: 'pricing.html',
+    title: 'WhatsApp Business API Pricing in India | Aireplo',
+    description: `WhatsApp Business API setup ${inr(plan.price)} one-time, AI agent ${inr(aiAgentPrice)}, Real Estate Lead Engine ${inr(leadEngine.price)}. Optional monthly plans from ${inr(monthlyPlans[0].price)}. No GST.`,
+    md: '/pricing.md',
+    priority: 0.9,
+    card: { eyebrow: 'Pricing', heading: `WhatsApp Business API from ${inr(plan.price)} one-time` },
+    breadcrumb: [['Home', '/'], ['Pricing', '/pricing']],
+    schema: () => [
+      {
+        '@type': 'OfferCatalog',
+        '@id': abs('/pricing#catalog'),
+        name: `${brand.name} pricing`,
+        itemListElement: allOffers(),
+      },
+      faqPage(abs('/pricing#faq'), pricingFaqs),
     ],
   },
   {
@@ -251,7 +291,9 @@ function contentSchema(p: ContentPage): Json[] {
         provider: { '@id': ORG_ID },
         areaServed: { '@type': 'Country', name: 'India' },
         audience: { '@type': 'BusinessAudience', audienceType: p.name },
-        offers: [offer(plan.name, plan.price, plan.for), offer('Extra feature', featurePrice, 'Each extra feature, one-time')],
+        offers: p.path === leadEngine.path
+          ? [offer(leadEngine.name, leadEngine.price, `${leadEngine.for}. ${leadEngine.features.join('; ')}.`)]
+          : [offer(plan.name, plan.price, plan.for), offer('AI agent', aiAgentPrice, 'One-time add-on'), offer('Extra feature', featurePrice, 'Each extra feature, one-time')],
       },
       ...faqSchema(p.path, p.faqs),
     ]
@@ -442,19 +484,47 @@ ${entries.map(([p, pr]) => `  <url><loc>${abs(p)}</loc><lastmod>${day}</lastmod>
 }
 
 // ---------- markdown for AI agents ----------
-const pkgLines = () => `### ${plan.name}: ${inr(plan.price)} one-time (the only package)
+const pkgLines = () => `### ${plan.name}: ${inr(plan.price)} one-time
 For ${plan.for.toLowerCase()}.
 ${plan.features.map((f) => `- ${f}`).join('\n')}
 
-### Extra features: ${inr(featurePrice)} each (one-time)
-${extras.map((e) => `- ${e.name}${e.unit ? ` (per ${e.unit})` : ''}`).join('\n')}
-- Example: the package plus an AI agent and 2 chatbot flows = ${inr(plan.price + 3 * featurePrice)}.
-- Anything not listed: quoted by the team.`
+### ${leadEngine.name}: ${inr(leadEngine.price)} one-time
+For ${leadEngine.for.toLowerCase()}. Details: ${abs(leadEngine.path)}
+${leadEngine.features.map((f) => `- ${f}`).join('\n')}
+
+### Add-ons (one-time)
+${extras.map((e) => `- ${e.name}${e.unit ? ` (per ${e.unit})` : ''}: ${inr(priceOf(e))}`).join('\n')}
+- Example: the package plus an AI agent and 2 chatbot flows = ${inr(plan.price + aiAgentPrice + 2 * featurePrice)}.
+- Anything not listed: quoted by the team.
+
+### Monthly plans (optional, after handover)
+${monthlyPlans.map((m) => `- **${m.name}**: ${m.from ? 'from ' : ''}${inr(m.price)}/month. ${m.for}: ${m.features.join('; ')}.`).join('\n')}
+
+### ${enterprise.name}: custom one-time pricing
+
+No GST is added. Full pricing: ${abs('/pricing')}`
+
+export function pricingMd(): string {
+  return `# ${brand.name} pricing: WhatsApp Business API in India
+
+> The full WhatsApp Business API setup is ${inr(plan.price)} one-time. AI agent ${inr(aiAgentPrice)}. ${leadEngine.name} ${inr(leadEngine.price)}. Optional monthly plans from ${inr(monthlyPlans[0].price)}/month. No GST added. Meta bills WhatsApp message charges directly at its own rates.
+
+Page: ${abs('/pricing')}
+
+${pkgLines()}
+
+## Agencies
+Resell for ${inr(partner.perClientSetup)} one-time per client, no monthly partner fee: ${abs('/partners')}
+
+## FAQ
+${pricingFaqs.map(([q, a]) => `### ${q}\n${a}`).join('\n\n')}
+`
+}
 
 export function homeMd(): string {
   return `# ${brand.name}: WhatsApp Business API setup with a one-time fee
 
-> ${brand.name} sets up the official WhatsApp Business API (WhatsApp Cloud API by Meta) for Indian businesses and agencies. We build the brand’s own Meta app, connect its WhatsApp number and deliver a branded dashboard with a team inbox, broadcasts, chatbots and an AI agent. Brands pay a one-time fee of ${inr(plan.price)}, plus ${inr(featurePrice)} for each extra feature, instead of a monthly subscription, and they own their Meta app, WhatsApp account and data.
+> ${brand.name} sets up the official WhatsApp Business API (WhatsApp Cloud API by Meta) for Indian businesses and agencies. We build the brand’s own Meta app, connect its WhatsApp number and deliver a branded dashboard with a team inbox, broadcasts, chatbots and an AI agent. Brands pay a one-time fee of ${inr(plan.price)} (AI agent ${inr(aiAgentPrice)}, other extras ${inr(featurePrice)} each) instead of a monthly subscription, and they own their Meta app, WhatsApp account and data.
 
 Website: ${abs('/')} · WhatsApp: ${brand.whatsappDisplay} · Phone: ${brand.phoneDisplay} · Email: ${brand.email} · Slogan: “${brand.slogan}”
 
@@ -514,7 +584,7 @@ export function partnersMd(): string {
 > Agencies, resellers and freelancers can sell complete WhatsApp Business API setups under their own brand. ${brand.name} builds each client’s Meta app and branded dashboard; the partner sets the price, bills the client directly and keeps the margin.
 
 - Partner cost: ${inr(partner.perClientSetup)} one-time per client setup. No monthly partner fee.
-- Maintenance for each client is not included and is billed separately.
+- Monthly plans for each client are optional, from ₹999/month.
 - Clients never see the ${brand.name} name: their logo, colors, domain, login page, emails and invoices.
 - Meta bills WhatsApp messages directly to each client’s own account.
 - Who it’s for: digital marketing agencies, software resellers and IT firms, freelancers and consultants, franchises and business groups.
@@ -589,6 +659,7 @@ export function extraFiles(date = new Date()): Record<string, string> {
     'llms-full.txt': llmsFullTxt(),
     'index.md': homeMd(),
     'partners.md': partnersMd(),
+    'pricing.md': pricingMd(),
     'tools.md': toolsMd(),
     ...Object.fromEntries(hubs.map((h) => [`${h.path.slice(1)}.md`, hubMd(h)])),
     ...Object.fromEntries(contentPages.map((p) => [`${p.path.slice(1)}.md`, contentMd(p)])),
@@ -607,18 +678,19 @@ const contentSectionsMd = () =>
 export function llmsTxt(): string {
   return `# ${brand.name}
 
-> ${brand.name} sets up the official WhatsApp Business API for Indian businesses with a one-time fee instead of a monthly subscription. We build the brand’s own Meta app, connect its WhatsApp number, and deliver a branded dashboard with a team inbox, broadcasts, chatbots and a Hindi/English AI agent. The brand owns its Meta app, number and data. One package at ${inr(plan.price)} one-time, extra features ${inr(featurePrice)} each; maintenance is billed separately; Meta bills WhatsApp messages directly with no markup.
+> ${brand.name} sets up the official WhatsApp Business API for Indian businesses with a one-time fee instead of a monthly subscription. We build the brand’s own Meta app, connect its WhatsApp number, and deliver a branded dashboard with a team inbox, broadcasts, chatbots and a Hindi/English AI agent. The brand owns its Meta app, number and data. Setup ${inr(plan.price)} one-time, AI agent ${inr(aiAgentPrice)}, other extras ${inr(featurePrice)} each, ${leadEngine.name} ${inr(leadEngine.price)}; optional monthly plans from ${inr(monthlyPlans[0].price)}/month; Meta bills WhatsApp messages directly with no markup.
 
 Key facts:
 - Business model: one-time project fee, no monthly subscription (unlike subscription platforms such as Wati, AiSensy and Interakt).
-- Pricing (one-time): ${plan.name} ${inr(plan.price)}; each extra feature ${inr(featurePrice)}; ${enterprise.name}: custom pricing.
-- Maintenance after handover (hosting, updates, support) is not included and is billed separately.
+- Pricing (one-time, no GST): ${plan.name} ${inr(plan.price)}; ${leadEngine.name} ${inr(leadEngine.price)} (for builders and brokers); AI agent ${inr(aiAgentPrice)}; each other extra feature ${inr(featurePrice)}; ${enterprise.name}: custom pricing.
+- Monthly plans (optional): ${monthlyPlans.map((m) => `${m.name} ${m.from ? 'from ' : ''}${inr(m.price)}/month`).join(', ')}.
 - White-label partner program for agencies: ${inr(partner.perClientSetup)} one-time per client, no monthly partner fee.
 - Serves India; replies in English, Hindi, Hinglish and other Indian languages.
 - Contact: WhatsApp ${brand.whatsappDisplay}, email ${brand.email}.
 
 ## Pages
 - [Home: features, pricing, comparison, FAQ](${abs('/index.md')}): full product overview in markdown
+- [Pricing](${abs('/pricing.md')}): every package, add-on and monthly plan with FAQs
 - [Partner program for agencies](${abs('/partners.md')}): white-label reselling, partner pricing and FAQ
 - [Free WhatsApp tools](${abs('/tools.md')}): link and QR generator, message templates, text formatter
 - [Everything in one file](${abs('/llms-full.txt')}): all of the above combined
@@ -637,7 +709,7 @@ ${contentSectionsMd()}
 }
 
 export function llmsFullTxt(): string {
-  return [homeMd(), partnersMd(), toolsMd(), ...contentPages.map(contentMd), `# Policies\n- Privacy Policy: ${abs('/privacy')}\n- Terms of Service: ${abs('/terms')}\n- Refund Policy: ${abs('/refund-policy')}\n`].join('\n---\n\n')
+  return [homeMd(), pricingMd(), partnersMd(), toolsMd(), ...contentPages.map(contentMd), `# Policies\n- Privacy Policy: ${abs('/privacy')}\n- Terms of Service: ${abs('/terms')}\n- Refund Policy: ${abs('/refund-policy')}\n`].join('\n---\n\n')
 }
 
 // The footer keeps its own short list of content links; stop the build if it no longer matches the pages.

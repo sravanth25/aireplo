@@ -1,9 +1,11 @@
-import { featurePrice, inr, plan } from '../brand'
+import { aiAgentPrice, featurePrice, inr, leadEngine, monthlyPlans, plan } from '../brand'
 import type { ContentPage, Hub } from './types'
 
 const DATE = '2026-10-22'
 // the package plus n extra features
 const withExtras = (n: number) => inr(plan.price + n * featurePrice)
+// the package plus the AI agent and n ₹499 extras
+const withAi = (n: number) => inr(plan.price + aiAgentPrice + n * featurePrice)
 
 export const industriesHub: Hub = {
   path: '/industries',
@@ -59,7 +61,7 @@ export const industryPages: ContentPage[] = [
         type: 'ul',
         items: [
           `**Start with the ${plan.name} (${inr(plan.price)} one-time):** your own Meta app, team inbox and broadcasts.`,
-          `**Most D2C brands add** an AI agent, three chatbot flows and a Shopify or WooCommerce integration: 5 extra features, **${withExtras(5)}** in total.`,
+          `**Most D2C brands add** an AI agent (${inr(aiAgentPrice)}), three chatbot flows and a Shopify or WooCommerce integration (${inr(featurePrice)} each): **${withAi(4)}** in total.`,
           `**Add catalog and in-chat payments or ads tracking** for ${inr(featurePrice)} each.`,
         ],
       },
@@ -116,7 +118,7 @@ export const industryPages: ContentPage[] = [
         type: 'ul',
         items: [
           `**The ${plan.name} (${inr(plan.price)} one-time)** for a single clinic that mainly needs a shared inbox and reminders.`,
-          `**Add an AI agent and a booking flow** for after-hours questions: 2 extra features, **${withExtras(2)}** in total.`,
+          `**Add an AI agent (${inr(aiAgentPrice)}) and a booking flow (${inr(featurePrice)})** for after-hours questions: **${withAi(1)}** in total.`,
           '**Enterprise** for hospital groups with several branches, numbers and systems to connect.',
         ],
       },
@@ -166,7 +168,7 @@ export const industryPages: ContentPage[] = [
       {
         type: 'ul',
         items: [
-          `**Most institutes** take the ${plan.name} and add an AI agent for enquiries, two chatbot flows and a Google Sheets or CRM integration: 4 extra features, **${withExtras(4)}** in total.`,
+          `**Most institutes** take the ${plan.name} and add an AI agent for enquiries (${inr(aiAgentPrice)}), two chatbot flows and a Google Sheets or CRM integration (${inr(featurePrice)} each): **${withAi(3)}** in total.`,
           `**Running Click-to-WhatsApp ads for admissions?** Add ads tracking for ${inr(featurePrice)}.`,
         ],
       },
@@ -216,7 +218,8 @@ export const industryPages: ContentPage[] = [
       {
         type: 'ul',
         items: [
-          `**Most real estate teams** add Click-to-WhatsApp ads tracking, three integrations, five chatbot flows and a second number to the ${plan.name}: 10 extra features, **${withExtras(10)}** in total.`,
+          `**Most real estate teams choose the [${leadEngine.name}](${leadEngine.path}) (${inr(leadEngine.price)} one-time):** AI lead qualification, lead forms connected to WhatsApp, site-visit booking and automatic follow-ups, ready to go.`,
+          `**Smaller brokers** can start with the ${plan.name} (${inr(plan.price)}) and add ads tracking, integrations and flows at ${inr(featurePrice)} each, for example **${withExtras(5)}** with five extras.`,
           '**Enterprise** for developers with several projects, sales teams and an existing CRM to connect.',
         ],
       },
@@ -227,5 +230,74 @@ export const industryPages: ContentPage[] = [
     ],
     related: ['/blog/whatsapp-business-api-setup-india', '/tools/whatsapp-link-generator', '/compare/wati-alternative'],
     cta: { title: 'Turn ad clicks into site visits', text: 'Share your projects and lead volume, and we will send a one-time quote.', button: 'Get my real estate quote', href: '/#contact' },
+  },
+  {
+    path: leadEngine.path,
+    kind: 'industry',
+    name: 'Real Estate Lead Engine',
+    title: 'WhatsApp Automation for Real Estate: Lead Engine | Aireplo',
+    description: `Reply to every real estate lead in 5 seconds on WhatsApp, 24/7. AI qualifies budget & BHK, books site visits and follows up. ${inr(leadEngine.price)} one-time.`,
+    eyebrow: 'Real estate · Lead Engine',
+    h1: 'The WhatsApp Lead Engine for real estate builders and brokers',
+    intro: `Your Meta and Google ads bring leads at all hours, and most go cold before anyone calls. The **${leadEngine.name}** replies to every lead on WhatsApp within seconds, qualifies them, books site visits and follows up, so your sales team only talks to serious buyers. **${inr(leadEngine.price)} one-time, no monthly subscription.**`,
+    published: '2026-12-20',
+    updated: '2026-12-20',
+    blocks: [
+      { type: 'h2', text: 'The problem: leads go cold before you call' },
+      {
+        type: 'ul',
+        items: [
+          '**Leads arrive at night and on weekends.** A buyer who fills your form at 1 AM has usually enquired with other projects by the time your team calls the next morning.',
+          '**Sales teams can’t track every lead.** Leads sit in spreadsheets, on personal phones and in Meta’s lead centre, and follow-ups get missed.',
+          '**Junk leads waste the day.** Wrong numbers, no budget and “just checking” enquiries take as much calling time as real buyers.',
+          '**Leads leave with your staff.** When chats live on an agent’s personal WhatsApp, they go with the agent.',
+        ],
+      },
+      { type: 'h2', text: 'How the Lead Engine works' },
+      {
+        type: 'ol',
+        items: [
+          '**A buyer fills your Meta or Google lead form**, or messages your WhatsApp number from an ad.',
+          '**Within seconds, the AI agent replies on WhatsApp** from your official business number and sends the brochure, floor plans and location.',
+          '**It qualifies the lead** with quick-reply buttons: 2BHK or 3BHK, budget, preferred location and when they plan to buy.',
+          '**It offers site-visit slots** and books one, then sends reminders the day before and on the morning of the visit.',
+          '**Your team sees a tagged lead** in the shared inbox (hot, warm or cold) with every answer, assigned to the right executive.',
+          '**Automatic follow-ups go out on day 1, 3 and 7** using Meta-approved templates, so no lead is forgotten.',
+        ],
+      },
+      { type: 'h2', text: 'What’s included' },
+      { type: 'ul', items: leadEngine.features.map((f) => f) },
+      {
+        type: 'table',
+        head: ['', 'Calling leads manually', 'With the Lead Engine'],
+        rows: [
+          ['First response', 'Next working day', 'Within seconds, 24/7'],
+          ['Qualification', 'A call per lead', 'Automatic: budget, BHK, location, timeline'],
+          ['Site visits', 'Booked over calls', 'Booked on WhatsApp with reminders'],
+          ['Follow-ups', 'When someone remembers', 'Day 1, 3 and 7, automatically'],
+          ['Lead ownership', 'On agents’ personal phones', 'On your company number and inbox'],
+        ],
+      },
+      { type: 'h2', text: 'Pricing' },
+      {
+        type: 'p',
+        text: `**${inr(leadEngine.price)} one-time** for the complete setup, including your own Meta app, official WhatsApp number, AI agent and 3 months of priority support. After that, a monthly plan from ${inr(monthlyPlans[0].price)}/month keeps it running and up to date. WhatsApp message charges are billed by Meta directly to your own account. See [all pricing](/pricing).`,
+      },
+      {
+        type: 'callout',
+        title: 'Smaller teams',
+        text: `Individual brokers can start with the ${plan.name} at ${inr(plan.price)} and add the AI agent for ${inr(aiAgentPrice)}. The Lead Engine adds lead-form connection, site-visit booking and automatic follow-ups built for real estate.`,
+      },
+    ],
+    faqs: [
+      ['Does it work with my Meta lead ads?', 'Yes. Leads from your Meta (Facebook and Instagram) lead forms are sent to WhatsApp automatically, so every lead gets a reply within seconds. Add a consent line to your form so buyers agree to be contacted on WhatsApp.'],
+      ['Can it reply in Telugu and Hindi?', 'Yes. The AI agent replies in the language the buyer uses, including English, Hindi, Telugu and Hinglish.'],
+      ['Will it share wrong prices?', 'It only uses the project details, prices and offers you give it. When it doesn’t know something, it says your team will confirm and passes the lead on.'],
+      ['How long does setup take?', 'Most setups are live within 5 to 7 working days, depending on Meta’s business verification.'],
+      ['Is there a monthly fee?', `No subscription is required. The setup is ${inr(leadEngine.price)} one-time. Monthly plans from ${inr(monthlyPlans[0].price)} are optional for hosting, updates and support.`],
+    ],
+    sources: [],
+    related: ['/industries/real-estate', '/blog/whatsapp-ai-agent-for-business', '/pricing'],
+    cta: { title: 'See the Lead Engine on your own project', text: 'Get a free 15-minute demo: we’ll show a lead being qualified and a site visit booked on WhatsApp.', button: 'Book a free demo', href: '/#contact' },
   },
 ]

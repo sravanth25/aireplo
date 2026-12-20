@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Check, Minus, Plus } from 'lucide-react'
-import { extras, featurePrice, inr, plan, pricingNote } from '@/brand'
+import { aiAgentPrice, extras, featurePrice, inr, plan, priceOf, pricingNote } from '@/brand'
 import { waLink } from '@/lib/whatsapp'
 import { SectionHeading } from '@/components/ui/section'
 import { NumberTicker } from '@/components/ui/number-ticker'
@@ -16,9 +16,9 @@ export function Estimator() {
     for (const e of extras) {
       if (e.unit) {
         const n = qty[e.id] ?? 0
-        if (n > 0) out.push({ name: `${e.name} × ${n}`, price: featurePrice * n })
+        if (n > 0) out.push({ name: `${e.name} × ${n}`, price: priceOf(e) * n })
       } else if (on[e.id]) {
-        out.push({ name: e.name, price: featurePrice })
+        out.push({ name: e.name, price: priceOf(e) })
       }
     }
     return out
@@ -33,7 +33,7 @@ export function Estimator() {
         <SectionHeading
           eyebrow="Price builder"
           title="See your price before we talk"
-          sub={`Start with the ${inr(plan.price)} package, add the features you need at ${inr(featurePrice)} each, and send it to us on WhatsApp.`}
+          sub={`Start with the ${inr(plan.price)} package, add an AI agent (${inr(aiAgentPrice)}) and the features you need at ${inr(featurePrice)} each, and send it to us on WhatsApp.`}
         />
         <div className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="min-w-0 space-y-6">
@@ -49,7 +49,7 @@ export function Estimator() {
             </div>
 
             <fieldset>
-              <legend className="mb-3 text-sm font-medium text-white/70">Add extra features: {inr(featurePrice)} each</legend>
+              <legend className="mb-3 text-sm font-medium text-white/70">Add extra features: most are {inr(featurePrice)} each</legend>
               <div className="grid gap-3 sm:grid-cols-2">
                 {extras.map((e) => {
                   if (e.unit) {
@@ -58,7 +58,7 @@ export function Estimator() {
                       <div key={e.id} className={cn('flex items-center justify-between gap-3 rounded-xl border p-4', n > 0 ? 'border-brand/50 bg-brand/[0.08]' : 'border-line bg-panel')}>
                         <span className="min-w-0">
                           <span className="block text-sm font-medium text-white">{e.name}</span>
-                          <span className="text-xs text-white/50">+{inr(featurePrice)} per {e.unit}</span>
+                          <span className="text-xs text-white/50">+{inr(priceOf(e))} per {e.unit}</span>
                         </span>
                         <span className="flex shrink-0 items-center gap-2">
                           <button onClick={() => setQty((q) => ({ ...q, [e.id]: Math.max(0, n - 1) }))} className="grid size-8 place-items-center rounded-lg border border-line text-white hover:bg-white/5 disabled:opacity-30" disabled={n === 0} aria-label={`Fewer: ${e.name}`}><Minus className="size-3.5" /></button>
@@ -82,7 +82,7 @@ export function Estimator() {
                         </span>
                         <span className="text-sm font-medium text-white">{e.name}</span>
                       </span>
-                      <span className="shrink-0 text-xs text-white/50">+{inr(featurePrice)}</span>
+                      <span className="shrink-0 text-xs text-white/50">+{inr(priceOf(e))}</span>
                     </button>
                   )
                 })}
@@ -106,7 +106,7 @@ export function Estimator() {
                 </li>
               ))}
             </ul>
-            <p className="mt-5 text-xs leading-relaxed text-white/45">Maintenance after handover is not included and is billed separately. Meta bills WhatsApp messages directly to your account.</p>
+            <p className="mt-5 text-xs leading-relaxed text-white/45">Monthly plans after handover are optional, from ₹999/month. Meta bills WhatsApp messages directly to your account.</p>
             <a href={waLink(message)} target="_blank" rel="noreferrer" className="mt-auto block pt-6">
               <span className="block rounded-full bg-brand py-3 text-center text-sm font-semibold text-ink transition hover:brightness-110">Send this estimate on WhatsApp</span>
             </a>

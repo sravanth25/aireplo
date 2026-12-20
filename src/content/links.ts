@@ -22,6 +22,7 @@ export const contentLinks: { kind: ContentKind; title: string; all: [string, str
       ['Clinics & healthcare', '/industries/healthcare'],
       ['Education & coaching', '/industries/education'],
       ['Real estate', '/industries/real-estate'],
+      ['Real Estate Lead Engine', '/industries/real-estate-lead-engine'],
     ],
   },
   {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CheckCircle2, IndianRupee, MessageCircle, ShieldCheck, Smartphone } from 'lucide-react'
-import { brand, featurePrice, inr, plan as pkg, upi } from '@/brand'
+import { aiAgentPrice, brand, featurePrice, inr, leadEngine, monthlyPlans, plan as pkg, upi } from '@/brand'
 import { waLink } from '@/lib/whatsapp'
 import { useQrDataUrl } from '@/components/QrCode'
 import { CopyButton } from '@/components/CopyButton'
@@ -8,14 +8,17 @@ import { Spotlight } from '@/components/ui/spotlight'
 import { cn } from '@/lib/utils'
 
 // Pay page: the client picks the package and/or extra features, or types an amount, and gets a UPI QR code for that exact amount.
-// Shareable links: /pay?plan=package&extras=3  ·  /pay?plan=extras&extras=2  ·  /pay?amount=6000&for=Balance
+// Shareable links: /pay?plan=package&ai=1&extras=3  ·  /pay?plan=lead-engine  ·  /pay?plan=care  ·  /pay?amount=6000&for=Balance
 
-const plans = [
-  { id: pkg.id, name: pkg.name, price: pkg.price, sub: `${inr(pkg.price)} one-time, plus any extra features` },
-  { id: 'extras', name: 'Extra features only', price: 0, sub: `${inr(featurePrice)} per feature, added later` },
+type PayPlan = { id: string; name: string; price: number; sub: string; ai?: boolean; extras?: boolean; monthly?: boolean }
+const plans: PayPlan[] = [
+  { id: pkg.id, name: pkg.name, price: pkg.price, sub: `${inr(pkg.price)} one-time, plus any extras`, ai: true, extras: true },
+  { id: leadEngine.id, name: leadEngine.name, price: leadEngine.price, sub: `${inr(leadEngine.price)} one-time, AI agent included`, extras: true },
+  { id: 'extras', name: 'Add-ons only', price: 0, sub: `AI agent ${inr(aiAgentPrice)} · others ${inr(featurePrice)} each`, ai: true, extras: true },
+  ...monthlyPlans.map((m) => ({ id: m.id, name: `${m.name} plan (monthly)`, price: m.price, sub: `${m.from ? 'From ' : ''}${inr(m.price)} for one month`, monthly: true })),
 ]
 // older links used package names that no longer exist
-const OLD_PLANS = ['setup', 'launch', 'growth', 'pro']
+const OLD_PLANS = ['setup', 'launch', 'pro']
 const UPI_LIMIT = 100000
 const field = 'w-full rounded-xl border border-line bg-ink px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand/60'
 
@@ -26,13 +29,13 @@ const cleanNote = (s: string) => s.replace(/[^A-Za-z0-9 .,\-/]/g, '').replace(/\
 const newRef = () => 'AIR-' + Math.random().toString(36).slice(2, 8).toUpperCase()
 
 function readUrl() {
-  if (typeof window === 'undefined') return { plan: pkg.id, amount: '', what: '', extras: 0 }
+  if (typeof window === 'undefined') return { plan: pkg.id, amount: '', what: '', extras: 0, ai: false }
   const q = new URLSearchParams(window.location.search)
   const amount = q.get('amount') ?? ''
   let plan = q.get('plan') ?? (amount ? 'custom' : pkg.id)
   if (OLD_PLANS.includes(plan)) plan = pkg.id
   const extras = Math.min(50, Math.max(0, Math.floor(Number(q.get('extras')) || 0)))
-  return { plan: plans.some((p) => p.id === plan) ? plan : 'custom', amount, what: q.get('for') ?? '', extras }
+  return { plan: plans.some((p) => p.id === plan) ? plan : 'custom', amount, what: q.get('for') ?? '', extras, ai: q.get('ai') === '1' }
 }
 
 export function Pay() {
@@ -40,18 +43,23 @@ export function Pay() {
   const [plan, setPlan] = useState(initial.plan)
   const [custom, setCustom] = useState(initial.amount)
   const [what, setWhat] = useState(initial.what)
-  const [extraCount, setExtraCount] = useState(initial.plan === 'extras' ? Math.max(1, initial.extras) : initial.extras)
+  const [extraCount, setExtraCount] = useState(initial.extras)
+  const [ai, setAi] = useState(initial.ai)
   const [gst, setGst] = useState(upi.gstRate > 0)
   const [payer, setPayer] = useState('')
   const [ref] = useState(newRef)
 
   const chosen = plans.find((p) => p.id === plan)
-  const extrasCost = chosen ? extraCount * featurePrice : 0
-  const base = chosen ? chosen.price + extrasCost : Number(custom.replace(/[^0-9.]/g, '')) || 0
+  const count = chosen?.extras ? extraCount : 0
+  const withAi = !!chosen?.ai && ai
+  const extrasCost = count * featurePrice
+  const base = chosen ? chosen.price + extrasCost + (withAi ? aiAgentPrice : 0) : Number(custom.replace(/[^0-9.]/g, '')) || 0
   const tax = chosen && gst ? round2(base * upi.gstRate) : 0
   const total = round2(base + tax)
-  const featuresLabel = `${extraCount} extra feature${extraCount === 1 ? '' : 's'}`
-  const label = !chosen ? what.trim() || 'Payment' : chosen.id === 'extras' ? featuresLabel : extraCount > 0 ? `${pkg.name} + ${featuresLabel}` : pkg.name
+  const featuresLabel = `${count} extra feature${count === 1 ? '' : 's'}`
+  const label = !chosen
+    ? what.trim() || 'Payment'
+    : [chosen.id === 'extras' ? '' : chosen.name, withAi ? 'AI agent' : '', count > 0 ? featuresLabel : ''].filter(Boolean).join(' + ') || 'Add-ons'
   const note = cleanNote(`${label.startsWith(brand.name) ? '' : brand.name + ' '}${label} ${ref}`)
   const ready = upi.id !== '' && total >= 1 && total <= UPI_LIMIT
 
@@ -64,13 +72,14 @@ export function Pay() {
     const q = new URLSearchParams()
     if (chosen) {
       q.set('plan', chosen.id)
-      if (extraCount > 0) q.set('extras', String(extraCount))
+      if (withAi) q.set('ai', '1')
+      if (count > 0) q.set('extras', String(count))
     } else {
       if (custom) q.set('amount', custom)
       if (what) q.set('for', what)
     }
     window.history.replaceState(null, '', `/pay${q.size ? '?' + q : ''}`)
-  }, [chosen, custom, what, extraCount])
+  }, [chosen, custom, what, count, withAi])
 
   const paidMessage = `Hi ${brand.name}! I've paid ${rupees(total)} by UPI for ${label}.\nReference: ${ref}${payer.trim() ? `\nName / business: ${payer.trim()}` : ''}\nI'll attach the payment screenshot.`
 
@@ -96,10 +105,7 @@ export function Pay() {
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => {
-                    setPlan(p.id)
-                    if (p.id === 'extras' && extraCount === 0) setExtraCount(1)
-                  }}
+                  onClick={() => setPlan(p.id)}
                   aria-pressed={plan === p.id}
                   className={cn('rounded-2xl border p-4 text-left transition-colors', plan === p.id ? 'border-brand bg-brand/10' : 'border-line hover:border-white/25')}
                 >
@@ -109,15 +115,25 @@ export function Pay() {
               ))}
             </div>
 
-            {chosen && (
-              <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-line p-4">
+            {chosen?.ai && (
+              <label className="mt-5 flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-line p-4">
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium text-white">AI agent (Hindi, English & Telugu)</span>
+                  <span className="block text-xs text-white/50">{inr(aiAgentPrice)} one-time</span>
+                </span>
+                <input type="checkbox" className="size-5 shrink-0 accent-[#22c55e]" checked={ai} onChange={(e) => setAi(e.target.checked)} />
+              </label>
+            )}
+
+            {chosen?.extras && (
+              <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl border border-line p-4">
                 <span className="min-w-0">
                   <span className="block text-sm font-medium text-white">Extra features</span>
                   <span className="block text-xs text-white/50">{inr(featurePrice)} each, as agreed with us</span>
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
-                  <button type="button" onClick={() => setExtraCount((n) => Math.max(chosen.id === 'extras' ? 1 : 0, n - 1))} className="grid size-9 place-items-center rounded-lg border border-line text-white hover:bg-white/5" aria-label="Fewer extra features">−</button>
-                  <span className="w-7 text-center font-semibold text-white tabular-nums" aria-live="polite">{extraCount}</span>
+                  <button type="button" onClick={() => setExtraCount((n) => Math.max(0, n - 1))} className="grid size-9 place-items-center rounded-lg border border-line text-white hover:bg-white/5" aria-label="Fewer extra features">−</button>
+                  <span className="w-7 text-center font-semibold text-white tabular-nums" aria-live="polite">{count}</span>
                   <button type="button" onClick={() => setExtraCount((n) => Math.min(50, n + 1))} className="grid size-9 place-items-center rounded-lg border border-line text-white hover:bg-white/5" aria-label="More extra features">+</button>
                 </span>
               </div>
@@ -150,8 +166,9 @@ export function Pay() {
             </label>
 
             <dl className="mt-6 space-y-2 border-t border-line pt-5 text-sm">
-              {chosen?.id === pkg.id && <div className="flex justify-between text-white/60"><dt>{pkg.name}</dt><dd className="tabular-nums">{rupees(pkg.price)}</dd></div>}
-              {chosen && extraCount > 0 && <div className="flex justify-between text-white/60"><dt>{featuresLabel} × {inr(featurePrice)}</dt><dd className="tabular-nums">{rupees(extrasCost)}</dd></div>}
+              {chosen && chosen.price > 0 && <div className="flex justify-between text-white/60"><dt>{chosen.name}</dt><dd className="tabular-nums">{rupees(chosen.price)}</dd></div>}
+              {withAi && <div className="flex justify-between text-white/60"><dt>AI agent</dt><dd className="tabular-nums">{rupees(aiAgentPrice)}</dd></div>}
+              {chosen && count > 0 && <div className="flex justify-between text-white/60"><dt>{featuresLabel} × {inr(featurePrice)}</dt><dd className="tabular-nums">{rupees(extrasCost)}</dd></div>}
               {!chosen && <div className="flex justify-between text-white/60"><dt>{label}</dt><dd className="tabular-nums">{rupees(base)}</dd></div>}
               {tax > 0 && <div className="flex justify-between text-white/60"><dt>GST {Math.round(upi.gstRate * 100)}%</dt><dd className="tabular-nums">{rupees(tax)}</dd></div>}
               <div className="flex justify-between text-lg font-bold text-white"><dt>Total</dt><dd className="tabular-nums">{rupees(total)}</dd></div>
@@ -210,7 +227,7 @@ export function Pay() {
           </div>
         </div>
         <p className="mt-6 text-center text-xs text-white/35">
-          All prices are one-time charges. See our <a href="/refund-policy" className="underline hover:text-white/60">refund policy</a> and <a href="/terms" className="underline hover:text-white/60">terms</a>.
+          Packages and add-ons are one-time charges; monthly plans are paid one month at a time. See our <a href="/refund-policy" className="underline hover:text-white/60">refund policy</a> and <a href="/terms" className="underline hover:text-white/60">terms</a>.
         </p>
       </div>
     </section>

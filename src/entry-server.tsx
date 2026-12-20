@@ -11,8 +11,9 @@ import { Inbox } from './pages/Inbox'
 import { Content } from './pages/Content'
 import { NotFound } from './pages/NotFound'
 import { Pay } from './pages/Pay'
+import { PricingPage } from './pages/PricingPage'
 
-registerPages({ home: Home, partners: Partners, tools: Tools, inbox: Inbox, content: Content, notfound: NotFound, pay: Pay })
+registerPages({ home: Home, partners: Partners, tools: Tools, inbox: Inbox, content: Content, notfound: NotFound, pay: Pay, pricing: PricingPage })
 
 export function render(path: string) {
   setServerPath(path)

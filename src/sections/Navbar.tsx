@@ -9,7 +9,7 @@ const links = [
   ['Features', '/#features'],
   ['Social', '/#social'],
   ['White-label', '/#white-label'],
-  ['Pricing', '/#pricing'],
+  ['Pricing', '/pricing'],
   ['Enterprise', '/#enterprise'],
   ['Partners', '/partners'],
   ['Free tools', '/tools'],

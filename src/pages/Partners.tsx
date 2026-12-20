@@ -50,7 +50,7 @@ function Calculator() {
           <div className="flex justify-between gap-2 sm:block"><p className="text-white/50">You keep per client</p><p className="font-semibold text-brand tabular-nums">{inr(margin)}</p></div>
         </div>
         <p className="text-xs text-white/40">
-          {brand.name} charges partners {inr(partner.perClientSetup)} one-time per client setup. Maintenance for each client is not included and is billed separately. Meta bills WhatsApp messages directly to your client.
+          {brand.name} charges partners {inr(partner.perClientSetup)} one-time per client setup. Monthly plans for each client are optional, from ₹999/month. Meta bills WhatsApp messages directly to your client.
         </p>
       </div>
       <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-brand/40 bg-gradient-to-b from-brand/[0.14] to-panel p-6 sm:p-8">
@@ -98,7 +98,7 @@ export const partnerFaqs: [string, string][] = [
   [`Will my clients ever see the ${brand.name} name?`, 'No. The dashboard, login page, emails, invoices and domain all show your brand. We never contact your clients directly.'],
   ['Who handles Meta verification for my clients?', 'We do it together. Our team handles the technical setup and helps your client through Meta business verification.'],
   ['How do I bill my clients?', 'You bill them directly, at any price you like. You pay us only the one-time setup fee per client.'],
-  ['Is there a monthly partner fee?', `No. You pay ${inr(partner.perClientSetup)} one-time for each client we set up. Maintenance for each client is not included and is billed separately.`],
+  ['Is there a monthly partner fee?', `No. You pay ${inr(partner.perClientSetup)} one-time for each client we set up. Monthly plans for each client are optional, from ₹999/month.`],
   ['Can I ask for custom features for a client?', 'Yes. Share the requirement and we’ll quote a custom module or integration, delivered under your brand.'],
 ]
 

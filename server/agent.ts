@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { brand, enterprise, extras, featurePrice, inr, partner, plan, pricingNote, social } from '../src/brand.js'
+import { aiAgentPrice, brand, enterprise, extras, featurePrice, inr, leadEngine, monthlyPlans, partner, plan, priceOf, pricingNote, social } from '../src/brand.js'
 
 // Shared AI "brain" for the website chat and the WhatsApp bot.
 // Needs ANTHROPIC_API_KEY in the environment (set it in Vercel → Project → Settings → Environment Variables).
@@ -18,17 +18,18 @@ Business model: ${brand.name} is NOT a monthly subscription. Brands pay a one-ti
 Product features: broadcasts (segments, scheduling, retargeting), shared team inbox with unlimited team members, no-code chatbot flows, AI agent trained on the brand's catalog/FAQs (Hindi, English and other Indian languages, hands over to a human), WhatsApp catalog and in-chat payments, Click-to-WhatsApp ads tracking, analytics, integrations (Shopify, WooCommerce, Razorpay, Google Sheets, Zoho, HubSpot and more), custom features on request. Most brands are live within 5 working days.
 Social media suite (included in the package): ${social.features.join(' ')} ${pricingNote.social}
 
-Pricing (one-time, no GST added). There is ONE package, not several:
+Pricing (one-time, no GST added):
 - ${plan.name}: ${inr(plan.price)} one-time. Includes: ${plan.features.join('; ')}.
-- Extra features: ${inr(featurePrice)} each, one-time (per unit where a unit is shown): ${extras.map((e) => e.name + (e.unit ? ` (per ${e.unit})` : '')).join('; ')}. Example: the package plus an AI agent and 2 chatbot flows = ${inr(plan.price)} + 3 × ${inr(featurePrice)} = ${inr(plan.price + 3 * featurePrice)}.
+- ${leadEngine.name}: ${inr(leadEngine.price)} one-time, for ${leadEngine.for.toLowerCase()}. Includes: ${leadEngine.features.join('; ')}. Recommend it to builders, developers and brokers who run lead ads. Details: ${brand.siteUrl}${leadEngine.path}
+- Add-ons, one-time (per unit where a unit is shown): ${extras.map((e) => `${e.name}${e.unit ? ` (per ${e.unit})` : ''} ${inr(priceOf(e))}`).join('; ')}. Example: the package plus an AI agent and 2 chatbot flows = ${inr(plan.price)} + ${inr(aiAgentPrice)} + 2 × ${inr(featurePrice)} = ${inr(plan.price + aiAgentPrice + 2 * featurePrice)}.
 - Anything not in that list is quoted by the team.
 - ${enterprise.name}: custom one-time pricing after a discovery call, for ${enterprise.for.toLowerCase()}. Includes: ${enterprise.features.join('; ')}.
-- Clients can pay by UPI at ${brand.siteUrl}/pay.
+- Clients can pay by UPI at ${brand.siteUrl}/pay. Full pricing: ${brand.siteUrl}/pricing
 
-Maintenance: ${pricingNote.full} If asked for the maintenance price, say the team will share it with the quote.
+Monthly plans (optional, after handover, cancel before the next billing date): ${monthlyPlans.map((m) => `${m.name} ${m.from ? 'from ' : ''}${inr(m.price)}/month (${m.for.toLowerCase()}: ${m.features.join('; ')})`).join('. ')}. ${pricingNote.full}
 Meta charges: ${pricingNote.meta} Meta charges per message by category (marketing, utility, authentication); replies to customers who message first are free or very low cost.
 
-White-label partner program (agencies, resellers, freelancers): ${inr(partner.perClientSetup)} one-time per client setup. No monthly partner fee. Partners set their own price, bill their clients directly, and clients never see the ${brand.name} name. Maintenance per client is billed separately.
+White-label partner program (agencies, resellers, freelancers): ${inr(partner.perClientSetup)} one-time per client setup. No monthly partner fee. Partners set their own price, bill their clients directly, and clients never see the ${brand.name} name. Monthly plans per client are optional.
 
 Contact: WhatsApp ${brand.whatsappDisplay}, phone ${brand.phoneDisplay}, email ${brand.email}.
 

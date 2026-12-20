@@ -58,7 +58,8 @@ check('chat streams reply', chatRes.status === 200 && chatText === 'Plans start 
 const sent = captured.anthropic[0]
 check('chat drops leading assistant turn', sent?.body.messages.length === 1 && sent.body.messages[0].role === 'user', sent?.body.messages)
 check('uses claude-opus-5-5 with fallbacks', sent?.body.model === 'claude-opus-5-5' && sent.body.fallbacks === 'default' && String(sent.headers['anthropic-beta']).includes('server-side-fallback-2026-07-01'), { model: sent?.body.model, beta: sent?.headers['anthropic-beta'] })
-check('system prompt has one-time prices', String(sent?.body.system).includes('₹15,000 one-time') && String(sent?.body.system).includes('₹499 each') && String(sent?.body.system).includes('₹9,999 one-time') && !String(sent?.body.system).includes('/month'))
+const sys = String(sent?.body.system)
+check('system prompt has current prices', sys.includes('₹15,000 one-time') && sys.includes('AI agent (Hindi, English & Telugu) ₹4,999') && sys.includes('₹49,999 one-time') && sys.includes('₹9,999 one-time') && sys.includes('Care ₹999/month'))
 
 // 2. Bad chat input
 const bad = await chat.POST(new Request('http://x/api/chat', { method: 'POST', body: 'nope' }))

@@ -5,7 +5,7 @@ import { contentLinks } from '@/content/links'
 
 const product: [string, string][] = [
   ['Features', '/#features'],
-  ['Pricing', '/#pricing'],
+  ['Pricing', '/pricing'],
   ['White-label', '/#white-label'],
   ['Enterprise', '/#enterprise'],
   ['Partner program', '/partners'],

@@ -12,7 +12,7 @@ export const faqs: [string, string][] = [
   ['How do the AI Meta ads and AI images work?', 'Give the AI a topic or your own content: it writes the ads, picks the audience, sets up the campaign and keeps optimising it, and you approve before anything goes live. Ad spend is paid to Meta directly from your own ad account. AI images and videos use AI credits, bought separately, or you can upload your own images and videos for free.'],
   ['Can I ask for a feature that isn’t listed?', 'Yes. Share your requirements and we’ll quote custom modules, integrations or flows built specifically for your business.'],
   ['How long does setup take?', 'Most brands are live within 5 working days. Meta’s business verification can sometimes take longer; we handle the follow-up with Meta for you.'],
-  ['Is there a monthly fee?', 'No subscription. You pay a one-time project fee. Maintenance after handover (hosting, updates and support) is not included and is billed separately if you want us to look after it.'],
+  ['Is there a monthly fee?', 'No subscription is required. You pay a one-time project fee and own everything. If you want us to look after it, monthly plans are optional: Care ₹999, Growth ₹2,999 or Managed from ₹7,999 a month.'],
   ['Who owns the Meta app and the data?', 'You do. Your Meta app, WhatsApp number, contacts and chats are registered to your business. If you ever stop working with us, you keep all of it.'],
 ]
 

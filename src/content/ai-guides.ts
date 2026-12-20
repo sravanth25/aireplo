@@ -1,7 +1,7 @@
 // Blog posts based on what India is searching for (Google Trends, Dec 2026: "ai video", "ai photo",
 // "ai prompt", "ai agent", "meta ai"), each written for business owners and tied back to Aireplo.
 // See research/google-trends/README.md for how new trends become posts.
-import { featurePrice, inr, plan } from '../brand'
+import { aiAgentPrice, inr, leadEngine, plan } from '../brand'
 import type { ContentPage } from './types'
 
 const DATE = '2026-12-13'
@@ -264,9 +264,9 @@ export const aiGuidePages: ContentPage[] = [
       {
         type: 'ul',
         items: [
-          `**Setup with Aireplo:** the ${inr(plan.price)} one-time package includes Meta setup, your own Meta app and a branded team inbox. The **AI agent is an extra feature at ${inr(featurePrice)}** one-time.`,
+          `**Setup with Aireplo:** the ${inr(plan.price)} one-time package includes Meta setup, your own Meta app and a branded team inbox. The **AI agent is an add-on at ${inr(aiAgentPrice)}** one-time, and it’s included in the ${inr(leadEngine.price)} [${leadEngine.name}](${leadEngine.path}) for real estate.`,
           '**WhatsApp message charges** are billed by Meta to your own account at Meta’s rates. See our [WhatsApp pricing guide](/blog/whatsapp-business-api-pricing-india).',
-          '**Maintenance** after handover is billed separately, if you want us to look after it.',
+          '**Monthly plans** after handover are optional: Care from ₹999 a month, or Growth at ₹2,999 with monthly AI tuning.',
         ],
       },
       {
@@ -279,11 +279,11 @@ export const aiGuidePages: ContentPage[] = [
       ['Will customers know they are talking to AI?', 'It’s good practice to be open about it, for example “Hi, I’m Priya’s Boutique’s assistant”, and to offer a person whenever they ask.'],
       ['Which languages can it reply in?', 'English, Hindi, Hinglish, Telugu and other major Indian languages. It replies in the language the customer writes in.'],
       ['Can the AI agent send broadcasts?', 'Broadcasts are a separate feature in the same dashboard. They use approved templates and go only to customers who opted in.'],
-      [`How much does a WhatsApp AI agent cost with Aireplo?`, `The AI agent is ${inr(featurePrice)} one-time on top of the ${inr(plan.price)} package, plus Meta’s message charges billed to your own account.`],
+      [`How much does a WhatsApp AI agent cost with Aireplo?`, `The AI agent is ${inr(aiAgentPrice)} one-time on top of the ${inr(plan.price)} package (included in the ${inr(leadEngine.price)} ${leadEngine.name}), plus Meta’s message charges billed to your own account.`],
     ],
     sources: [WA_POLICY],
     related: ['/blog/whatsapp-business-api-setup-india', '/blog/whatsapp-business-api-pricing-india', '/industries/real-estate'],
-    cta: { title: 'Get your own WhatsApp AI agent', text: `${inr(plan.price)} one-time package, AI agent ${inr(featurePrice)}. No monthly subscription.`, button: 'See pricing', href: '/#pricing' },
+    cta: { title: 'Get your own WhatsApp AI agent', text: `${inr(plan.price)} one-time package, AI agent ${inr(aiAgentPrice)}. No monthly subscription.`, button: 'See pricing', href: '/pricing' },
   },
 
   // ---------------------------------------------------------------- AI prompts

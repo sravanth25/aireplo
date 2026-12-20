@@ -1,11 +1,11 @@
-import { extras, featurePrice, inr, plan } from '../brand'
+import { aiAgentPrice, extras, featurePrice, inr, leadEngine, plan, priceOf } from '../brand'
 import type { ContentPage, Hub } from './types'
 
 // Competitor facts were read from each company's own pricing page on 22 October 2026.
 // Re-check them before changing this file; pricing pages change often.
 const CHECKED = '2026-10-22'
-// the package plus n extra features
-const withExtras = (n: number) => inr(plan.price + n * featurePrice)
+// the package plus the AI agent and n ₹499 extras
+const withAi = (n: number) => inr(plan.price + aiAgentPrice + n * featurePrice)
 
 const META_RATES = { marketing: '₹0.8631', utility: '₹0.115', authentication: '₹0.115', service: '₹0.115' }
 const META_SOURCE = { label: 'Meta: WhatsApp Business Platform pricing and INR rate card (effective 1 October 2026)', url: 'https://developers.facebook.com/docs/whatsapp/pricing/' }
@@ -17,7 +17,7 @@ const ownershipRows = (them: string): string[][] => [
   ['WhatsApp message charges', 'Billed by Meta directly to your account, at Meta’s rates', 'Billed through the platform'],
   ['Team members', 'Unlimited', 'Limited per plan, extra seats cost more'],
   ['Your logo and domain on the dashboard', 'Included (white-label)', 'Not the standard offer'],
-  ['Maintenance after launch', 'Optional, billed separately', 'Included while you keep paying'],
+  ['Maintenance after launch', 'Optional monthly plans from ₹999', 'Included while you keep paying'],
 ]
 
 export const compareHub: Hub = {
@@ -73,11 +73,12 @@ export const comparePages: ContentPage[] = [
       { type: 'h2', text: 'Aireplo pricing' },
       {
         type: 'table',
-        caption: 'One-time project fees. Maintenance after handover is billed separately.',
+        caption: 'One-time project fees. Monthly plans after handover are optional, from ₹999 a month.',
         head: ['What you pay for', 'One-time price', 'What it covers'],
         rows: [
           [plan.name, inr(plan.price), plan.features.slice(1, 5).join('; ')],
-          ['Each extra feature', inr(featurePrice), extras.slice(0, 5).map((e) => e.name).join('; ') + ' and more'],
+          ['AI agent', inr(aiAgentPrice), 'Replies 24/7 in Hindi, English and Telugu, qualifies leads, hands over to your team'],
+          ['Each extra feature', inr(featurePrice), extras.filter((e) => priceOf(e) === featurePrice).slice(0, 4).map((e) => e.name).join('; ') + ' and more'],
         ],
       },
       { type: 'h2', text: 'Renting vs owning: side by side' },
@@ -85,7 +86,7 @@ export const comparePages: ContentPage[] = [
       { type: 'h2', text: 'What it costs over three years' },
       {
         type: 'p',
-        text: `On Wati’s Pro plan billed annually, the platform fee is **$1,428 a year, or $4,284 over three years**, before message charges, extra users or add-ons. Aireplo’s package with an AI agent, three chatbot flows and one integration added is **${withExtras(5)} once** (${inr(plan.price)} + 5 extra features at ${inr(featurePrice)}). Maintenance after handover is quoted separately, so ask for it with your estimate to compare the full picture.`,
+        text: `On Wati’s Pro plan billed annually, the platform fee is **$1,428 a year, or $4,284 over three years**, before message charges, extra users or add-ons. Aireplo’s package with an AI agent, three chatbot flows and one integration added is **${withAi(4)} once** (${inr(plan.price)} + AI agent ${inr(aiAgentPrice)} + 4 extras at ${inr(featurePrice)}). Optional monthly care starts at ₹999 a month, so even with it the total stays well below a subscription.`,
       },
       { type: 'h2', text: 'Where Wati is stronger' },
       {
@@ -114,10 +115,10 @@ export const comparePages: ContentPage[] = [
       },
     ],
     faqs: [
-      ['Is Aireplo cheaper than Wati?', `Aireplo charges once (${inr(plan.price)}, plus ${inr(featurePrice)} per extra feature) instead of every month, so over a few years it usually costs less than a subscription. Maintenance after launch is billed separately, so compare your full quote.`],
+      ['Is Aireplo cheaper than Wati?', `Aireplo charges once (${inr(plan.price)}, plus ${inr(featurePrice)} per extra feature) instead of every month, so over a few years it usually costs less than a subscription. Monthly care after launch is optional, from ₹999 a month.`],
       ['Can I move my WhatsApp number from Wati to Aireplo?', 'Yes. A WhatsApp Business API number can be moved to your own Meta app. We plan the migration with you, including templates and contacts.'],
       ['Does Aireplo add a markup on WhatsApp messages?', `No. Meta bills message charges directly to your own WhatsApp Business account at Meta’s rates (for India from 1 October 2026: ${META_RATES.marketing} per marketing message and ${META_RATES.utility} per utility message, plus GST).`],
-      ['Does Aireplo have an AI agent like Wati’s?', `Yes. The AI agent replies in Hindi and English and is an extra feature: ${inr(featurePrice)} one-time on top of the ${inr(plan.price)} package.`],
+      ['Does Aireplo have an AI agent like Wati’s?', `Yes. The AI agent replies in Hindi, English and Telugu and is an add-on: ${inr(aiAgentPrice)} one-time on top of the ${inr(plan.price)} package, with no monthly AI fee.`],
     ],
     sources: [
       { label: 'Wati pricing page (wati.io/pricing)', url: 'https://www.wati.io/pricing/' },
@@ -182,7 +183,7 @@ export const comparePages: ContentPage[] = [
       { type: 'h2', text: 'A like-for-like example' },
       {
         type: 'p',
-        text: `AiSensy Pro with the AI Chat Agent and Chatbot Flows add-ons costs **₹7,050 a month** (₹3,200 + ₹1,350 + ₹2,500), or **₹84,600 a year**, plus GST and message charges. Aireplo’s package with an AI agent and three chatbot flows added is **${withExtras(4)} once** (${inr(plan.price)} + 4 extra features at ${inr(featurePrice)}). Maintenance after handover is quoted separately.`,
+        text: `AiSensy Pro with the AI Chat Agent and Chatbot Flows add-ons costs **₹7,050 a month** (₹3,200 + ₹1,350 + ₹2,500), or **₹84,600 a year**, plus GST and message charges. Aireplo’s package with an AI agent and three chatbot flows added is **${withAi(3)} once** (${inr(plan.price)} + AI agent ${inr(aiAgentPrice)} + 3 flows at ${inr(featurePrice)}). Optional monthly care starts at ₹999 a month.`,
       },
       { type: 'h2', text: 'Renting vs owning: side by side' },
       { type: 'table', head: ['', 'Aireplo', 'AiSensy'], rows: ownershipRows('AiSensy: from ₹1,500/month') },
@@ -263,7 +264,7 @@ export const comparePages: ContentPage[] = [
         type: 'ul',
         items: [
           `**One-time pricing:** ${inr(plan.price)}, plus ${inr(featurePrice)} per extra feature, no subscription.`,
-          `**AI agent for ${inr(featurePrice)} once**, without a monthly or per-message AI fee on top.`,
+          `**AI agent for ${inr(aiAgentPrice)} once**, without a monthly or per-message AI fee on top.`,
           '**Your own Meta app** and account, so you are never locked in.',
           '**Meta’s rates for every plan**, billed by Meta to you.',
         ],
@@ -271,7 +272,7 @@ export const comparePages: ContentPage[] = [
     ],
     faqs: [
       ['Does Aireplo support Instagram like Interakt?', 'Aireplo focuses on the WhatsApp Business API. If you need Instagram, tell us in your requirements and we will quote it as a custom add-on.'],
-      ['Is the AI agent extra on Aireplo?', `It is an extra feature: ${inr(featurePrice)} one-time on top of the ${inr(plan.price)} package. There is no monthly AI fee.`],
+      ['Is the AI agent extra on Aireplo?', `It is an add-on: ${inr(aiAgentPrice)} one-time on top of the ${inr(plan.price)} package (and included in the ${inr(leadEngine.price)} ${leadEngine.name}). There is no monthly AI fee.`],
     ],
     sources: [{ label: 'Interakt pricing page (interakt.shop/pricing)', url: 'https://www.interakt.shop/pricing/' }, META_SOURCE],
     related: ['/compare/wati-alternative', '/compare/aisensy-alternative', '/blog/whatsapp-business-app-vs-api'],
