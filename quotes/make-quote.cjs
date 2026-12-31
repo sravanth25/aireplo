@@ -7,6 +7,7 @@ const root = path.join(__dirname, '..')
 const fontDir = path.join(root, 'ads/video-01-2am-sale/media/fonts/')
 const font = (f) => 'data:font/woff2;base64,' + fs.readFileSync(fontDir + f).toString('base64')
 const icon = fs.readFileSync(path.join(root, 'brand/icon.svg'), 'utf8').replace(/id="g"/, 'id="lg"').replace('url(#g)', 'url(#lg)')
+const upiId = 'sanasravanth25-1@okaxis'
 const inr = (n) => '₹' + n.toLocaleString('en-IN')
 
 const q = {
@@ -129,7 +130,7 @@ li:before{content:'';position:absolute;left:0;top:2mm;width:2mm;height:2mm;borde
   <div class="pay">
     <div class="box"><div class="lbl">50% to start</div><div class="amt">${inr(q.price / 2)}</div><div class="s">On confirming this quotation</div></div>
     <div class="box"><div class="lbl">50% before go-live</div><div class="amt">${inr(q.price / 2)}</div><div class="s">After testing, before launch</div></div>
-    <div class="box"><div class="lbl">Pay by UPI</div><div class="n" style="font-size:10pt;word-break:break-all">sanasravanth25-1@okhdfcbank</div><div class="s">or aireplo.si/pay · bank transfer on request</div></div>
+    <div class="box"><div class="lbl">Pay by UPI</div><div class="n" style="font-size:10pt;word-break:break-all">${upiId}</div><div class="s">or aireplo.si/pay · bank transfer on request</div></div>
   </div>
 
   <h2>Optional add-ons <span style="font-family:Inter;font-weight:500;font-size:9pt;color:#5b6573">(not included in the total)</span></h2>
