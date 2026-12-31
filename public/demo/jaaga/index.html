@@ -119,6 +119,28 @@ td{padding:12px 16px;border-top:1px solid #f0f2f4}
 .phone{width:300px;flex-shrink:0;border-radius:40px;border:10px solid #1d232b;background:#efeae2;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.15)}
 .phone .hd{background:#075e54;color:#fff;padding:24px 14px 10px;display:flex;align-items:center;gap:9px}
 .phone .bd{padding:12px 10px;display:flex;flex-direction:column;gap:8px;min-height:380px}
+/* live test */
+.live{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.box h3{font-size:16px;display:flex;align-items:center;gap:8px}
+.box .hint{color:var(--mut);font-size:12.5px;margin-top:3px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#4b5563}
+.fld input{height:38px;border:1px solid #e1e6eb;border-radius:10px;padding:0 11px;font:inherit;font-size:14px;font-weight:500;color:#1f2933;outline:0;min-width:0}
+.fld input:focus{border-color:var(--g)}
+.setup{display:grid;grid-template-columns:1.3fr .7fr auto;gap:10px;align-items:end;margin-top:12px}
+.step{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.step .top2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.step .num{width:24px;height:24px;border-radius:50%;background:#e9f9ef;color:var(--gd);font-weight:800;font-size:12px;display:grid;place-items:center}
+.vars{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.sendbtn{margin-left:auto;background:var(--g);color:#fff;font-weight:700;border-radius:10px;padding:8px 14px;white-space:nowrap}
+.sendbtn:disabled{opacity:.5;cursor:wait}
+.sendbtn.alt{background:#1d4ed8}
+.st{font-size:12px;font-weight:700}
+.log{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;margin-top:10px}
+.log div{font-size:12.5px;border-radius:10px;padding:8px 10px;background:#f5f7f9;line-height:1.4}
+.log .ok{background:#e9f9ef;color:#14532d}.log .bad{background:#fdecec;color:#7f1d1d}
+@media (max-width:1100px){.live{grid-template-columns:1fr}}
+@media (max-width:760px){.setup{grid-template-columns:1fr 1fr}.setup button{grid-column:1/-1}}
 /* modal & toast */
 .modal{position:fixed;inset:0;background:rgba(11,17,23,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal.on{display:flex}
@@ -134,6 +156,7 @@ td{padding:12px 16px;border-top:1px solid #f0f2f4}
 @media (max-width:760px){
   .rail{position:fixed;bottom:0;left:0;right:0;width:auto;height:58px;flex-direction:row;justify-content:space-around;padding:0 6px;z-index:20}
   .rail .logo,.rail .sp{display:none}
+  .rail button[data-tip]:hover:after{display:none}
   .app{padding-bottom:58px}
   .search,.conn{display:none}
   .top{padding:0 12px}
@@ -157,6 +180,7 @@ td{padding:12px 16px;border-top:1px solid #f0f2f4}
     <button data-view="leads" data-tip="Leads"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11a3 3 0 100-6M21 20c0-2-1-4-4-5"/></svg></button>
     <button data-view="templates" data-tip="Templates"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></button>
     <button data-view="broadcasts" data-tip="Broadcasts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6L7 10zM17 8a5 5 0 010 8"/></svg></button>
+    <button data-view="live" data-tip="Live WhatsApp test" style="color:#facc15"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></button>
     <div class="sp" style="flex:1"></div>
   </nav>
   <div class="main">
@@ -210,6 +234,41 @@ td{padding:12px 16px;border-top:1px solid #f0f2f4}
             <div class="bub out">Check a property<div class="t">11:04 AM ✓✓</div></div>
             <div class="bub in" style="max-width:100%">Great! Please share the survey number and village of the property 👇<div class="btn">📝 Share details</div></div>
           </div></div>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="view" id="v-live"><div class="page">
+      <div class="ph"><div class="h">Live WhatsApp test</div><span class="sub">Real template messages, sent through the WhatsApp Cloud API to the number you enter</span></div>
+      <div class="live">
+        <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+          <div class="box">
+            <h3>1 · Who should receive the messages?</h3>
+            <div class="hint">Enter the client’s WhatsApp number. Messages arrive on their phone within seconds.</div>
+            <div class="setup">
+              <label class="fld">WhatsApp number<input id="lvTo" inputmode="tel" placeholder="98765 43210"></label>
+              <label class="fld">Demo PIN<input id="lvPin" type="password" inputmode="numeric" placeholder="••••"></label>
+              <button class="sendbtn" id="lvCheck" style="height:38px">Connect</button>
+            </div>
+            <div id="lvConn" class="hint" style="margin-top:10px"></div>
+          </div>
+          <div class="box">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3>2 · Utility flow <span class="pill g">Utility</span></h3><button class="sendbtn" id="lvFlow">▶ Run full flow</button></div>
+            <div class="hint">What a customer receives after a request: confirmation → payment received → documents ready.</div>
+            <div id="lvUtility"></div>
+          </div>
+          <div class="box">
+            <h3>3 · Marketing message <span class="pill b">Marketing</span></h3>
+            <div class="hint">A promotional template, the kind used in broadcasts. Only sent to people who agreed to receive offers.</div>
+            <div id="lvMarketing"></div>
+          </div>
+          <div class="box" style="background:#fafbfc">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div><b>Backup test</b><div class="hint">Meta’s built-in <code>hello_world</code> template, pre-approved on every account. Use it if a JaaGa template is still in review.</div></div><button class="sendbtn" style="background:#4b5563" data-send="hello_world">Send</button></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="box"><b>Message preview</b><div class="prev" style="margin-top:8px"><div id="lvPrev" style="white-space:pre-line">Pick a template to see what the customer gets.</div></div></div>
+          <div class="box"><b>Send log</b><div class="log" id="lvLog"><div>Nothing sent yet.</div></div></div>
         </div>
       </div>
     </div></section>
@@ -384,9 +443,59 @@ $('#newbc').onclick=()=>{
 $('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-bc]');if(!b)return;const n=parseInt(b.dataset.a.split('·').pop().replace(/,/g,''))||1;BC.unshift([b.dataset.bc.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()),b.dataset.a.split('·')[0].trim(),n,'—',['o','Sending…']]);renderBC();$('#modal').classList.remove('on');toast(`<b>Broadcast started</b> · sending to ${n.toLocaleString('en-IN')} customers`);setTimeout(()=>{BC[0][3]='0%';BC[0][4]=['g','Sent'];renderBC()},2500)})
 
 // navigation
-function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('.rail button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));$('#crumb').textContent={inbox:'Team inbox',leads:'Leads',templates:'Templates',broadcasts:'Broadcasts'}[v]}
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('.rail button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));$('#crumb').textContent={inbox:'Team inbox',leads:'Leads',templates:'Templates',broadcasts:'Broadcasts',live:'Live WhatsApp test'}[v]}
 document.querySelector('.rail').onclick=e=>{const b=e.target.closest('button[data-view]');if(b)show(b.dataset.view)}
 let tt;function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+
+// ---------- live WhatsApp test ----------
+// Text must match the templates created in WhatsApp Manager exactly (see quotes/jaaga/LIVE-DEMO-SETUP.md)
+const LIVE={
+  request_confirmation:{cat:'Utility',title:'Request received',vars:[['Service','Encumbrance Certificate'],['Survey no.','485/2'],['Village','Gundla Pochampally'],['Request ID','JG-10482']],
+    text:v=>`Hi, your request has been received ✅\n\nService: ${v[0]}\nSurvey no: ${v[1]}\nVillage: ${v[2]}\nRequest ID: ${v[3]}\n\nWe will keep you updated on this request here on WhatsApp.`,btns:['Track request']},
+  payment_received:{cat:'Utility',title:'Payment received',vars:[['Amount (₹)','1,499'],['Service','Encumbrance Certificate'],['Request ID','JG-10482']],
+    text:v=>`We have received your payment of ₹${v[0]} for ${v[1]}. Your request ${v[2]} is now in progress and we will update you here.`,btns:['Track request']},
+  documents_ready:{cat:'Utility',title:'Documents ready',vars:[['Document','Encumbrance Certificate'],['Request ID','JG-10482']],
+    text:v=>`Good news! Your ${v[0]} for request ${v[1]} is ready. Tap below to get your certified copy.`,btns:['Download PDF']},
+  title_check_offer:{cat:'Marketing',title:'Title check offer',vars:[['Customer name','Kavya']],
+    text:v=>`*Check before you buy*\n\nHi ${v[0]}, buying a plot or flat? Get title verification and a legal opinion from JaaGa before you pay the advance. Get 10% off this week.`,btns:['Check a property','Stop promotions']},
+  hello_world:{cat:'Utility',title:'Hello world',vars:[],text:()=>'*Hello World*\n\nWelcome and congratulations!! This message demonstrates your ability to send a WhatsApp message notification from the Cloud API, hosted by Meta. Thank you for taking the time to test with us.\n\nWhatsApp Business Platform sample message'},
+}
+const liveStep=(k,i)=>{const t=LIVE[k];return `<div class="step" data-k="${k}"><div class="top2">${i?`<span class="num">${i}</span>`:''}<b>${t.title}</b><code style="font-size:12px;color:var(--mut)">${k}</code><span class="st" id="st-${k}"></span><button class="sendbtn ${t.cat==='Marketing'?'alt':''}" data-send="${k}">Send</button></div><div class="vars">${t.vars.map(([l,d],j)=>`<label class="fld">${l}<input data-k="${k}" data-j="${j}" value="${esc(d)}"></label>`).join('')}</div></div>`}
+$('#lvUtility').innerHTML=['request_confirmation','payment_received','documents_ready'].map((k,i)=>liveStep(k,i+1)).join('')
+$('#lvMarketing').innerHTML=liveStep('title_check_offer')
+const lvVals=k=>[...document.querySelectorAll(`input[data-k="${k}"]`)].map(x=>x.value.trim())
+function lvPreview(k){const t=LIVE[k];$('#lvPrev').innerHTML=esc(t.text(lvVals(k))).replace(/\*([^*]+)\*/g,'<b>$1</b>')+(t.btns||[]).map(b=>`<div class="btn">${esc(b)}</div>`).join('')}
+$('#v-live').addEventListener('input',e=>{if(e.target.dataset.k)lvPreview(e.target.dataset.k)})
+$('#v-live').addEventListener('focusin',e=>{const s=e.target.closest('.step');if(s)lvPreview(s.dataset.k)})
+$('#lvPin').value=sessionStorage.getItem('lvPin')||'';$('#lvTo').value=sessionStorage.getItem('lvTo')||''
+function lvLog(cls,html){const l=$('#lvLog');if(l.firstElementChild&&l.firstElementChild.textContent==='Nothing sent yet.')l.innerHTML='';l.insertAdjacentHTML('afterbegin',`<div class="${cls}"><b>${now()}</b> · ${html}</div>`)}
+$('#lvCheck').onclick=async()=>{
+  const pin=$('#lvPin').value.trim();sessionStorage.setItem('lvPin',pin);sessionStorage.setItem('lvTo',$('#lvTo').value.trim())
+  $('#lvConn').textContent='Checking…'
+  try{const r=await fetch('/api/demo-send?pin='+encodeURIComponent(pin));const d=await r.json()
+    if(!d.ok){$('#lvConn').innerHTML=`<span style="color:#b91c1c">✗ ${esc(d.error)}</span>`;return}
+    if(!d.templates){$('#lvConn').innerHTML='<span style="color:#15803d">✓ Connected to the WhatsApp Cloud API.</span> Ready to send.';return}
+    const st={};d.templates.forEach(t=>st[t.name]=t.status)
+    $('#lvConn').innerHTML='<span style="color:#15803d">✓ Connected.</span> Template status: '+Object.keys(LIVE).filter(k=>k!=='hello_world').map(k=>`<span class="pill ${st[k]==='APPROVED'?'g':st[k]?'o':'n'}" style="margin:2px">${k}: ${st[k]?st[k].toLowerCase():'not created'}</span>`).join('')
+  }catch{$('#lvConn').innerHTML='<span style="color:#b91c1c">✗ Could not reach the server. Open this page on aireplo.si.</span>'}
+}
+async function lvSend(k){
+  const to=$('#lvTo').value.trim(),pin=$('#lvPin').value.trim()
+  if(!to){toast('Enter the client’s WhatsApp number first');$('#lvTo').focus();return false}
+  sessionStorage.setItem('lvPin',pin);sessionStorage.setItem('lvTo',to);lvPreview(k)
+  const btn=document.querySelector(`[data-send="${k}"]`);btn.disabled=true;const st=$('#st-'+k);if(st){st.textContent='Sending…';st.style.color='#b45309'}
+  try{
+    const r=await fetch('/api/demo-send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,to,template:k,params:lvVals(k)})})
+    const d=await r.json().catch(()=>({ok:false,error:'Server error ('+r.status+')'}))
+    if(d.ok){lvLog('ok',`✓ <b>${k}</b> sent to ${esc(d.to)}`);if(st){st.textContent='✓ Sent';st.style.color='#15803d'};toast(`<b>✓ Sent</b> ${k} on WhatsApp`);return true}
+    lvLog('bad',`✗ <b>${k}</b>: ${esc(d.error)}`);if(st){st.textContent='✗ Failed';st.style.color='#b91c1c'};return false
+  }catch{lvLog('bad',`✗ <b>${k}</b>: could not reach the server. Open this page on aireplo.si.`);if(st){st.textContent='✗ Failed';st.style.color='#b91c1c'};return false}
+  finally{btn.disabled=false}
+}
+$('#v-live').addEventListener('click',e=>{const b=e.target.closest('[data-send]');if(b)lvSend(b.dataset.send)})
+$('#lvFlow').onclick=async()=>{const b=$('#lvFlow');b.disabled=true
+  for(const [i,k] of ['request_confirmation','payment_received','documents_ready'].entries()){if(i)await new Promise(r=>setTimeout(r,5000));if(!await lvSend(k))break}
+  b.disabled=false}
 
 renderList();renderConv();renderBoard();renderBC()
 if(innerWidth<=760)$('#v-inbox').classList.remove('chatopen')

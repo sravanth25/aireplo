@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ozone Wash · booking + WhatsApp dashboard demo</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#22c55e;--gd:#15803d;--ink:#0b1117;--line:#e6eaee;--mut:#6b7785;--bg:#f5f7f9}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:Inter,system-ui,sans-serif;font-size:14px;color:#1f2933;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.banner{background:#fff8d6;color:#7a5b00;font-size:12.5px;text-align:center;padding:6px 12px;border-bottom:1px solid #f1e3a0}
+.banner b{color:#5c4400}
+.app{flex:1;display:flex;min-height:0}
+.rail{width:64px;background:var(--ink);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:6px;color:#8b97a3;flex-shrink:0}
+.rail .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#4ade80,#16a34a);display:grid;place-items:center;color:#fff;font-weight:800;margin-bottom:10px}
+.rail button{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;position:relative}
+.rail button:hover{background:rgba(255,255,255,.06);color:#fff}
+.rail button.on{background:rgba(34,197,94,.16);color:#4ade80}
+.rail button[data-tip]:hover:after{content:attr(data-tip);position:absolute;left:52px;background:#111;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:9}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:16px;flex-shrink:0}
+.brand{font-weight:800;font-size:17px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand small{font-weight:600;font-size:12px;color:var(--gd);background:#e9f9ef;border-radius:99px;padding:3px 9px}
+.search{flex:1;max-width:480px;margin:0 auto;height:38px;border:1px solid #e1e6eb;border-radius:10px;display:flex;align-items:center;gap:8px;padding:0 12px;color:#94a0ab}
+.search input{border:0;outline:0;flex:1;font:inherit;color:#1f2933;background:none}
+.conn{font-size:11px;font-weight:700;color:var(--gd);text-align:right;line-height:1.3;white-space:nowrap}
+.conn b{display:block;font-size:14px;color:#1f2933}
+.simbtn{background:var(--g);color:#fff;font-weight:700;border-radius:10px;padding:9px 14px;white-space:nowrap}
+.simbtn:hover{filter:brightness(1.05)}
+.view{flex:1;display:none;min-height:0}
+.view.on{display:flex}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:13px;flex-shrink:0}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.g{background:#e9f9ef;color:#15803d}.b{background:#e8f1fe;color:#1d4ed8}.o{background:#fff4e5;color:#b45309}.p{background:#f3e8ff;color:#7e22ce}.n{background:#eef1f4;color:#4b5563}
+.h{font-weight:800;font-size:22px}
+/* inbox */
+.list{width:360px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0}
+.list-head{padding:14px 16px 8px;display:flex;justify-content:space-between;align-items:center}
+.filters{display:flex;gap:6px;padding:0 16px 10px;flex-wrap:wrap}
+.filters button{border:1px solid #e1e6eb;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600;color:#4b5563}
+.filters button.on{background:var(--g);border-color:var(--g);color:#fff}
+.chats{overflow-y:auto;flex:1}
+.chat{display:flex;gap:11px;padding:12px 16px;border-top:1px solid #f0f2f4;cursor:pointer;text-align:left;width:100%}
+.chat:hover{background:#fafbfc}
+.chat.on{background:#f0fbf4;box-shadow:inset 3px 0 var(--g)}
+.chat .nm{display:flex;justify-content:space-between;gap:8px}
+.chat .msg{color:#5b6773;font-size:13px;margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unread{margin-left:auto;background:var(--g);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:2px 7px}
+.conv{flex:1;display:flex;flex-direction:column;min-width:0}
+.conv-head{height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 18px;flex-shrink:0}
+.back{display:none;font-size:20px;padding:0 6px}
+.msgs{flex:1;overflow-y:auto;background:#efeae2;background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:18px 18px;padding:16px 22px;display:flex;flex-direction:column;gap:9px}
+.sys{align-self:center;background:#fff8d6;border-radius:8px;padding:5px 12px;font-size:12px;color:#7a5b00;text-align:center}
+.day{align-self:center;background:#fff;border-radius:8px;padding:3px 11px;font-size:11.5px;color:#5b6773}
+.bub{max-width:min(440px,80%);border-radius:12px;padding:8px 12px 5px;box-shadow:0 1px 1px rgba(0,0,0,.06);line-height:1.45;animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}}
+.bub.in{align-self:flex-start;background:#fff;border-top-left-radius:3px}
+.bub.out{align-self:flex-end;background:#d9fdd3;border-top-right-radius:3px}
+.bub .t{text-align:right;font-size:11px;color:#7a8691;margin-top:2px}
+.bub .lbl{font-size:11px;font-weight:700;margin-bottom:3px}
+.bub .lbl.bot{color:#2563eb}.bub .lbl.tpl{color:#15803d}.bub .lbl.agent{color:#7c3aed}
+.bub .btn{margin:7px -12px -1px;border-top:1px solid rgba(0,0,0,.08);padding:7px 0 2px;text-align:center;color:#0284c7;font-weight:700}
+.typing{align-self:flex-end;background:#d9fdd3;border-radius:12px;padding:10px 14px;font-size:20px;letter-spacing:2px;color:#4b5563}
+.composer{background:#fff;border-top:1px solid var(--line);padding:10px 16px;flex-shrink:0}
+.quick{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto}
+.quick button{border:1px solid #e1e6eb;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:600;color:#374151;white-space:nowrap}
+.quick button:hover{border-color:var(--g);color:var(--gd)}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1;height:42px;border:1px solid #e1e6eb;border-radius:12px;padding:0 14px;font:inherit;outline:0}
+.row input:focus{border-color:var(--g)}
+.tplbtn{height:42px;padding:0 14px;border-radius:12px;background:#e9f9ef;color:var(--gd);font-weight:700}
+.send{width:42px;height:42px;border-radius:12px;background:var(--g);color:#fff;display:grid;place-items:center}
+.side{width:310px;background:#fff;border-left:1px solid var(--line);padding:18px;overflow-y:auto;flex-shrink:0}
+.sec{margin-top:16px;font-size:11px;font-weight:800;letter-spacing:.1em;color:#8b97a3}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f0f2f4;font-size:13px}
+.kv span:first-child{color:var(--mut)}.kv span:last-child{font-weight:600;text-align:right}
+.side select{font:inherit;font-weight:600;border:1px solid #e1e6eb;border-radius:8px;padding:3px 6px}
+.tl{display:flex;gap:8px;margin-top:8px;font-size:12.5px}
+.tl i{width:6px;height:6px;border-radius:50%;background:var(--g);margin-top:6px;flex-shrink:0}
+.tl em{font-style:normal;color:#8b97a3;width:54px;flex-shrink:0}
+/* pages */
+.page{flex:1;padding:20px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+.ph{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ph .sub{color:var(--mut)}
+.ph .act{margin-left:auto}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat .l{color:var(--mut);font-size:12.5px}.stat .v{font-size:28px;font-weight:800;color:var(--ink);margin-top:2px}.stat .s{font-size:12px;font-weight:600}
+.board{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;align-items:start}
+.colm{background:#eef1f4;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:9px;min-height:200px}
+.colm h3{font-size:14px;display:flex;align-items:center;gap:7px;padding:2px 4px}
+.colm h3 i{width:9px;height:9px;border-radius:50%}
+.colm h3 span{color:var(--mut);font-weight:600}
+.card{background:#fff;border-radius:12px;padding:11px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:grab;text-align:left;width:100%}
+.card:hover{box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.card.new{animation:flash 1.6s ease}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--g)}100%{box-shadow:0 1px 2px rgba(0,0,0,.05)}}
+.card .w{margin-top:7px;font-size:12.5px;color:#374151}
+.card .f{display:flex;justify-content:space-between;align-items:center;margin-top:7px;gap:6px}
+.card .f span:last-child{font-size:11.5px;color:var(--mut);font-weight:600}
+.colm.drop{outline:2px dashed var(--g)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column}
+.tcard code{font-weight:700;font-size:13px}
+.prev{margin-top:10px;background:#efeae2;border-radius:12px;padding:10px}
+.prev div{background:#fff;border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.45}
+.prev .btn{margin:7px -11px -2px;border-top:1px solid #eee;padding-top:6px;text-align:center;color:#0284c7;font-weight:700;font-size:12.5px}
+.tfoot{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th{background:#f5f7f9;font-size:11.5px;font-weight:800;color:var(--mut);letter-spacing:.06em;text-align:left;padding:11px 16px}
+td{padding:12px 16px;border-top:1px solid #f0f2f4}
+.bc{display:flex;gap:18px;align-items:flex-start}
+.phone{width:300px;flex-shrink:0;border-radius:40px;border:10px solid #1d232b;background:#efeae2;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.15)}
+.phone .hd{background:#075e54;color:#fff;padding:24px 14px 10px;display:flex;align-items:center;gap:9px}
+.phone .bd{padding:12px 10px;display:flex;flex-direction:column;gap:8px;min-height:380px}
+/* booking website */
+.site{flex:1;overflow-y:auto;background:#e9eef3;padding:18px}
+.browser{max-width:1100px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.bar{display:flex;align-items:center;gap:8px;padding:9px 14px;background:#f1f3f5;border-bottom:1px solid var(--line)}
+.bar i{width:11px;height:11px;border-radius:50%;background:#e5e7eb}
+.bar span{flex:1;max-width:420px;margin:0 auto;background:#fff;border-radius:8px;padding:5px 12px;font-size:12.5px;color:#4b5563;text-align:center}
+.snav{display:flex;align-items:center;gap:18px;padding:14px 26px;border-bottom:1px solid #eef1f4;font-size:13.5px;font-weight:600;color:#334155;flex-wrap:wrap}
+.snav .lg{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;color:#0c4a6e;margin-right:auto}
+.snav .lg b{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7dd3fc,#0284c7);display:grid;place-items:center;color:#fff;font-size:15px}
+.snav .cta{background:#0284c7;color:#fff;border-radius:99px;padding:8px 16px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;padding:32px 26px;background:linear-gradient(160deg,#f0f9ff,#ecfdf5)}
+.hero h1{font-size:42px;line-height:1.05;color:#0c4a6e;letter-spacing:-.02em}
+.hero p{color:#334155;margin-top:12px;font-size:15.5px;line-height:1.55}
+.ticks{display:flex;flex-direction:column;gap:8px;margin-top:16px;font-size:14px;color:#0f172a}
+.price{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.price div{background:#fff;border:1px solid #dbeafe;border-radius:12px;padding:10px 14px;font-size:12.5px;color:#475569}
+.price b{display:block;font-size:19px;color:#0c4a6e}
+.bform{background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(2,132,199,.12);padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.bform h3{grid-column:1/-1;font-size:19px;color:#0c4a6e}
+.bform .full{grid-column:1/-1}
+.bform select,.bform input[type=date]{height:38px;border:1px solid #e1e6eb;border-radius:10px;padding:0 9px;font:inherit;font-size:14px;font-weight:500;color:#1f2933;background:#fff;outline:0;min-width:0}
+.addons{display:flex;gap:6px;flex-wrap:wrap}
+.addons label{border:1px solid #e1e6eb;border-radius:99px;padding:5px 10px;font-size:12.5px;font-weight:600;color:#334155;cursor:pointer;display:flex;gap:5px;align-items:center}
+.est{display:flex;justify-content:space-between;align-items:center;background:#f0f9ff;border-radius:10px;padding:10px 12px;font-size:13px}
+.est b{font-size:18px;color:#0c4a6e}
+.bookbtn{background:#0284c7;color:#fff;font-weight:800;border-radius:12px;height:46px;font-size:15px}
+.livechk{font-size:12.5px;color:#334155;display:flex;gap:7px;align-items:flex-start;background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:8px 10px}
+.steps8{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:24px 26px}
+.steps8 div{border:1px solid #e0f2fe;border-radius:12px;padding:12px;font-size:13px;color:#334155}
+.steps8 b{display:block;color:#0c4a6e;margin-bottom:3px}
+.done{grid-column:1/-1;text-align:center;padding:26px 10px}
+.done .big{font-size:44px}
+@media (max-width:900px){.hero{grid-template-columns:1fr}.steps8{grid-template-columns:1fr 1fr}.hero h1{font-size:32px}}
+@media (max-width:760px){.site{padding:0}.browser{border-radius:0}.snav span{display:none}.bform{grid-template-columns:1fr}}
+/* live test */
+.live{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.box h3{font-size:16px;display:flex;align-items:center;gap:8px}
+.box .hint{color:var(--mut);font-size:12.5px;margin-top:3px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#4b5563}
+.fld input{height:38px;border:1px solid #e1e6eb;border-radius:10px;padding:0 11px;font:inherit;font-size:14px;font-weight:500;color:#1f2933;outline:0;min-width:0}
+.fld input:focus{border-color:var(--g)}
+.setup{display:grid;grid-template-columns:1.3fr .7fr auto;gap:10px;align-items:end;margin-top:12px}
+.step{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.step .top2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.step .num{width:24px;height:24px;border-radius:50%;background:#e9f9ef;color:var(--gd);font-weight:800;font-size:12px;display:grid;place-items:center}
+.vars{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.sendbtn{margin-left:auto;background:var(--g);color:#fff;font-weight:700;border-radius:10px;padding:8px 14px;white-space:nowrap}
+.sendbtn:disabled{opacity:.5;cursor:wait}
+.sendbtn.alt{background:#1d4ed8}
+.st{font-size:12px;font-weight:700}
+.log{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;margin-top:10px}
+.log div{font-size:12.5px;border-radius:10px;padding:8px 10px;background:#f5f7f9;line-height:1.4}
+.log .ok{background:#e9f9ef;color:#14532d}.log .bad{background:#fdecec;color:#7f1d1d}
+@media (max-width:1100px){.live{grid-template-columns:1fr}}
+@media (max-width:760px){.setup{grid-template-columns:1fr 1fr}.setup button{grid-column:1/-1}}
+/* modal & toast */
+.modal{position:fixed;inset:0;background:rgba(11,17,23,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:16px;width:min(560px,100%);max-height:85vh;overflow-y:auto;padding:18px}
+.mbox h3{font-size:18px;margin-bottom:4px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.opt:hover{border-color:var(--g);background:#f7fdf9}
+.opt p{font-size:13px;color:#4b5563;margin-top:5px}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;transform:translateY(140%);transition:transform .3s;z-index:60;max-width:360px}
+.toast.on{transform:none}
+.toast b{color:#4ade80}
+@media (max-width:1100px){.side{display:none}.stats{grid-template-columns:repeat(2,1fr)}.board{grid-template-columns:repeat(4,240px);overflow-x:auto}}
+@media (max-width:760px){
+  .rail{position:fixed;bottom:0;left:0;right:0;width:auto;height:58px;flex-direction:row;justify-content:space-around;padding:0 6px;z-index:20}
+  .rail .logo,.rail .sp{display:none}
+  .rail button[data-tip]:hover:after{display:none}
+  .app{padding-bottom:58px}
+  .search,.conn{display:none}
+  .top{padding:0 12px}
+  .list{width:100%}
+  .conv{display:none}
+  .view.chatopen .list{display:none}.view.chatopen .conv{display:flex}
+  .back{display:block}
+  .page{padding:14px}
+  .bc{flex-direction:column}.phone{align-self:center}
+  .simbtn{padding:8px 10px;font-size:12.5px}
+  .brand small{display:none}.top{gap:8px}
+  .tplbtn{padding:0 10px}.row input{min-width:0}
+}
+</style>
+</head>
+<body>
+<div class="banner"><b>Demo</b> · sample data to show how Ozone Wash bookings arrive on WhatsApp and in the admin dashboard · built by <b>Aireplo</b></div>
+<div class="app">
+  <nav class="rail">
+    <div class="logo">ai</div>
+    <button class="on" data-view="site" data-tip="Booking website" style="color:#38bdf8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></button>
+    <button data-view="inbox" data-tip="Team inbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h4l2 3h4l2-3h4M5 5h14l1 8v6H4v-6z"/></svg></button>
+    <button data-view="leads" data-tip="Leads"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11a3 3 0 100-6M21 20c0-2-1-4-4-5"/></svg></button>
+    <button data-view="templates" data-tip="Templates"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></button>
+    <button data-view="broadcasts" data-tip="Broadcasts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6L7 10zM17 8a5 5 0 010 8"/></svg></button>
+    <button data-view="live" data-tip="Live WhatsApp test" style="color:#facc15"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></button>
+    <div class="sp" style="flex:1"></div>
+  </nav>
+  <div class="main">
+    <header class="top">
+      <div class="brand">Ozone Wash <small id="crumb">Booking website</small></div>
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="Search chats by name, service or area…"></label>
+      <button class="simbtn" id="sim">+ Simulate booking</button>
+      <div class="conn">CONNECTED<b>+91 81796 95959</b></div>
+    </header>
+
+    <section class="view on" id="v-site"><div class="site"><div class="browser">
+      <div class="bar"><i></i><i></i><i></i><span>🔒 ozonewash.in · demo copy of the booking page</span></div>
+      <div class="snav"><div class="lg"><b>O₃</b>Ozone Wash</div><span>Tank cleaning</span><span>Car wash</span><span>Pricing</span><span>AMC plans</span><span>Contact</span><span class="cta">Book your clean</span></div>
+      <div class="hero">
+        <div>
+          <div style="font-size:12.5px;font-weight:700;color:#0284c7;letter-spacing:.06em">HYGIENE YOU CAN SEE. HEALTH YOU CAN FEEL.</div>
+          <h1 style="margin-top:8px">Pure tanks.<br>Hygienic cars.</h1>
+          <p>Ozone-based water tank cleaning and car wash in Hyderabad. A QR-signed hygiene certificate after every tank clean and car wash. <b>Tested before. Tested after.</b></p>
+          <div class="ticks"><span>✅ pH, TDS, ORP and turbidity tested before and after</span><span>✅ Ozone disinfection, no harsh chemicals left behind</span><span>✅ Before and after photos on your certificate</span><span>✅ Daily, 8 am – 8 pm · 13 areas in Hyderabad</span></div>
+          <div class="price"><div>One tank up to 10,000 L<b>₹3,500</b>GST extra</div><div>AMC, monthly plan<b>₹2,800</b>per visit</div><div>Doorstep car wash<b>from ₹399</b>GST extra</div></div>
+        </div>
+        <form class="bform" id="bform" autocomplete="off">
+          <h3>Book your clean</h3>
+          <label class="fld">Your name<input name="name" required placeholder="Priya Reddy"></label>
+          <label class="fld">WhatsApp number<input name="phone" required inputmode="tel" placeholder="98765 43210"></label>
+          <label class="fld full">Service<select name="service" id="bService"><option>Underground sump cleaning</option><option>Overhead tank cleaning</option><option>Sintex / plastic tank cleaning</option><option>Ozone Auto car wash</option></select></label>
+          <label class="fld full" id="bSizeLbl">Tank size<select name="size" id="bSize"></select></label>
+          <label class="fld">Area<select name="area"><option>Kondapur</option><option>Gajularamaram</option><option>Pragathi Nagar</option><option>Nizampet</option><option>KPHB</option><option>Kukatpally</option><option>Suchitra</option><option>Kompally</option><option>Miyapur</option><option>Bachupally</option><option>Madhapur</option><option>Kavuri Hills</option><option>Jubilee Hills</option></select></label>
+          <label class="fld">Date<input type="date" name="date" id="bDate" required></label>
+          <label class="fld full">Slot<select name="slot"><option>8 – 10 AM</option><option selected>10 AM – 12 PM</option><option>12 – 2 PM</option><option>2 – 4 PM</option><option>4 – 6 PM</option><option>6 – 8 PM</option></select></label>
+          <div class="fld full" id="bAddWrap">Add-ons (optional)<div class="addons"><label><input type="checkbox" value="UV disinfection|500"> UV disinfection</label><label><input type="checkbox" value="Anti-algae|400"> Anti-algae</label><label><input type="checkbox" value="23-parameter lab test|1500"> Lab test</label></div></div>
+          <div class="est full"><span>Estimated price<br><span style="color:var(--mut);font-size:11.5px">Confirmed on an itemised quote · GST extra</span></span><b id="bEst">₹3,500</b></div>
+          <label class="livechk full"><input type="checkbox" id="bLive"><span><b>Live demo:</b> also send a real WhatsApp booking confirmation to this number. <span id="bLiveHint" style="color:#92400e">Connect first in the ⚡ Live test tab.</span></span></label>
+          <button class="bookbtn full" type="submit">Confirm booking</button>
+        </form>
+      </div>
+      <div class="steps8">
+        <div><b>1 · Pre-check</b>pH, TDS, ORP and turbidity tested, before photo</div><div><b>2 · Drain and inspect</b></div><div><b>3 · Scrub and rotary jet</b></div><div><b>4 · High-pressure rinse</b></div>
+        <div><b>5 · Sludge removal</b></div><div><b>6 · Ozone disinfection</b></div><div><b>7 · Post-treatment testing</b></div><div><b>8 · Proof delivery</b>QR-signed certificate with before and after photos</div>
+      </div>
+    </div></div></section>
+
+    <section class="view" id="v-inbox">
+      <div class="list">
+        <div class="list-head"><div><div class="h" style="font-size:19px">Chats</div><div style="color:var(--mut);font-size:12.5px"><span id="cnt"></span> chats · <b id="unr" style="color:#1f2933"></b> unread</div></div></div>
+        <div class="filters" id="filters"><button class="on" data-f="all">All</button><button data-f="unread">Unread</button><button data-f="bot">Bot</button><button data-f="human">Team</button></div>
+        <div class="chats" id="chats"></div>
+      </div>
+      <div class="conv">
+        <div class="conv-head"><button class="back" id="back">←</button><div class="av" id="cav"></div><div style="min-width:0"><b id="cname" style="font-size:15px"></b><div id="cstate" style="font-size:12.5px;font-weight:600"></div></div>
+          <button class="pill n" id="handover" style="margin-left:auto;padding:7px 12px">Take over from bot</button></div>
+        <div class="msgs" id="msgs"></div>
+        <div class="composer">
+          <div class="quick" id="quick"></div>
+          <div class="row"><input id="txt" placeholder="Type a reply…" autocomplete="off"><button class="tplbtn" id="opentpl">Template</button><button class="send" id="send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2-6z"/></svg></button></div>
+        </div>
+      </div>
+      <aside class="side" id="side"></aside>
+    </section>
+
+    <section class="view" id="v-leads"><div class="page">
+      <div class="ph"><div class="h">Leads</div><span class="sub">Every enquiry from your website, WhatsApp and ads. Drag cards to change status.</span></div>
+      <div class="stats" id="stats"></div>
+      <div class="board" id="board"></div>
+    </div></section>
+
+    <section class="view" id="v-templates"><div class="page">
+      <div class="ph"><div class="h">Message templates</div><span class="sub">Approved by Meta · send from inbox, broadcasts and automations</span></div>
+      <div class="tgrid" id="tgrid"></div>
+    </div></section>
+
+    <section class="view" id="v-broadcasts"><div class="page">
+      <div class="ph"><div class="h">Broadcasts</div><button class="simbtn act" id="newbc">+ New broadcast</button></div>
+      <div class="bc">
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">
+          <div class="stats" style="grid-template-columns:repeat(4,1fr)" id="bcstats"></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>Campaign</th><th>Audience</th><th>Sent</th><th>Read</th><th>Status</th></tr></thead><tbody id="bcrows"></tbody></table></div>
+        </div>
+        <div><div class="sec" style="margin:0 0 8px">CUSTOMER SEES</div>
+          <div class="phone"><div class="hd"><div class="av" style="background:#fff;color:#075e54;width:34px;height:34px">OW</div><div><b>Ozone Wash ✅</b><div style="font-size:11.5px;opacity:.8">Business account</div></div></div>
+          <div class="bd">
+            <div class="bub in" style="max-width:100%"><div style="height:104px;border-radius:8px;background:linear-gradient(135deg,#0ea5e9,#22c55e);display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;text-align:center;margin-bottom:7px">💧 Time for your<br>next tank clean</div>Hi Priya, it has been 3 months since your last tank clean. Book this week and get a <b>free anti-algae treatment</b>.<div class="t">11:00 AM</div><div class="btn">📅 Book now</div></div>
+            <div class="bub out">Book now<div class="t">11:04 AM ✓✓</div></div>
+            <div class="bub in" style="max-width:100%">Great! Pick a date and slot for your tank clean 👇<div class="btn">📅 Choose a slot</div></div>
+          </div></div>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="view" id="v-live"><div class="page">
+      <div class="ph"><div class="h">Live WhatsApp test</div><span class="sub">Real template messages, sent through the WhatsApp Cloud API to the number you enter</span></div>
+      <div class="live">
+        <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+          <div class="box">
+            <h3>1 · Who should receive the messages?</h3>
+            <div class="hint">Enter the client’s WhatsApp number. Messages arrive on their phone within seconds.</div>
+            <div class="setup">
+              <label class="fld">WhatsApp number<input id="lvTo" inputmode="tel" placeholder="98765 43210"></label>
+              <label class="fld">Demo PIN<input id="lvPin" type="password" inputmode="numeric" placeholder="••••"></label>
+              <button class="sendbtn" id="lvCheck" style="height:38px">Connect</button>
+            </div>
+            <div id="lvConn" class="hint" style="margin-top:10px"></div>
+          </div>
+          <div class="box">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3>2 · Utility flow <span class="pill g">Utility</span></h3><button class="sendbtn" id="lvFlow">▶ Run full flow</button></div>
+            <div class="hint">What a customer receives after booking: booking confirmed → crew on the way → hygiene certificate ready.</div>
+            <div id="lvUtility"></div>
+          </div>
+          <div class="box">
+            <h3>3 · Marketing message <span class="pill b">Marketing</span></h3>
+            <div class="hint">A promotional template, the kind used in broadcasts. Only sent to people who agreed to receive offers.</div>
+            <div id="lvMarketing"></div>
+          </div>
+          <div class="box" style="background:#fafbfc">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div><b>Backup test</b><div class="hint">Meta’s built-in <code>hello_world</code> template, pre-approved on every account. Use it if an Ozone Wash template is still in review.</div></div><button class="sendbtn" style="background:#4b5563" data-send="hello_world">Send</button></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="box"><b>Message preview</b><div class="prev" style="margin-top:8px"><div id="lvPrev" style="white-space:pre-line">Pick a template to see what the customer gets.</div></div></div>
+          <div class="box"><b>Send log</b><div class="log" id="lvLog"><div>Nothing sent yet.</div></div></div>
+        </div>
+      </div>
+    </div></section>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="mbox"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="mtitle">Send a template</h3><button id="mclose" style="font-size:22px">×</button></div><div id="mbody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const COLORS=['#16a34a','#2563eb','#db2777','#ea580c','#7c3aed','#0891b2','#ca8a04','#0d9488']
+const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()
+const now=()=>new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}).toUpperCase()
+const $=s=>document.querySelector(s)
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+
+const TPL={
+  booking_confirmation:{cat:'Utility',c:'g',sent:1240,read:94,body:d=>`Hi ${d.first}, your Ozone Wash booking is confirmed ✅<br><br>Service: ${d.service}<br>Size: ${d.tank}<br>Date and slot: ${d.slot}<br>Area: ${d.area}<br>Booking ID: ${d.rid}<br><br>Our crew will message you here before they arrive.`,raw:'Hi {{1}}, your Ozone Wash booking is confirmed ✅ Service: {{2}} · Size: {{3}} · Date and slot: {{4}} · Area: {{5}} · Booking ID: {{6}}. Our crew will message you here before they arrive.',btns:['🔁 Reschedule']},
+  crew_on_the_way:{cat:'Utility',c:'g',sent:1108,read:91,body:d=>`Hi ${d.first}, our Ozone Wash crew is on the way for booking ${d.rid} and will reach you by <b>${d.eta||'10:30 AM'}</b>. Please keep the tank area accessible.`,raw:'Hi {{1}}, our Ozone Wash crew is on the way for booking {{2}} and will reach you by {{3}}. Please keep the tank area accessible.',btns:['📞 Call crew']},
+  certificate_ready:{cat:'Utility',c:'g',sent:986,read:96,body:d=>`Your cleaning for booking ${d.rid} is complete 💧 Water was tested before and after. Your <b>QR-signed hygiene certificate</b> with before and after photos is ready.`,raw:'Your cleaning for booking {{1}} is complete 💧 Water was tested before and after. Your QR-signed hygiene certificate with before and after photos is ready.',btns:['📄 View certificate','⭐ Rate us']},
+  next_clean_reminder:{cat:'Marketing',c:'b',sent:2430,read:78,body:d=>`<b>Time for your next tank clean</b><br><br>Hi ${d.first}, it has been 3 months since your last tank clean. Book this week and get a free anti-algae treatment.`,raw:'Time for your next tank clean · Hi {{1}}, it has been 3 months since your last tank clean. Book this week and get a free anti-algae treatment.',btns:['📅 Book now','Stop promotions']},
+  login_otp:{cat:'Authentication',c:'o',sent:3612,read:99,body:()=>`<b>${Math.floor(100000+Math.random()*900000)}</b> is your Ozone Wash login code. For your security, do not share this code.`,raw:'{{1}} is your Ozone Wash login code. For your security, do not share this code.',btns:['Copy code']},
+}
+
+let rid=10482
+const mk=(o)=>({unread:0,bot:true,status:'New',msgs:[],...o,rid:'OW-'+(rid++)})
+const L={
+  in:(text,t)=>({k:'in',text,t}),
+  bot:(text,t,btns)=>({k:'out',lbl:'bot',text,t,btns}),
+  agent:(text,t)=>({k:'out',lbl:'agent',text,t}),
+  tpl:(name,d,t)=>({k:'out',lbl:'tpl',name,text:TPL[name].body(d),t,btns:TPL[name].btns}),
+  sys:(text)=>({k:'sys',text}),
+}
+rid=24817
+const chats=[
+  mk({name:'Priya Reddy',service:'Underground sump cleaning',tank:'Up to 10,000 L',area:'Kondapur',slot:'Sat · 10 AM – 12 PM',src:'Website form',tag:['Tank clean','g'],status:'Booked',assigned:'Ravi (Crew lead)'}),
+  mk({name:'Rahul Varma',service:'Ozone Auto car wash',tank:'SUV · OzoneComplete',area:'Kukatpally',slot:'Sun · 8 – 10 AM',src:'WhatsApp',tag:['Car wash','b'],unread:2}),
+  mk({name:'Lakshmi Residency',service:'Society tank cleaning',tank:'12 tanks · 3 blocks',area:'Bachupally',slot:'Site visit',src:'Instagram ad',tag:['Society','p'],unread:1,status:'Contacted',bot:false,assigned:'Suresh (Sales)'}),
+  mk({name:'Sandeep Kumar',service:'Overhead tank cleaning',tank:'Up to 10,000 L',area:'Miyapur',slot:'Done · Thu',src:'WhatsApp',tag:['Completed','n'],status:'Completed',assigned:'Ravi (Crew lead)'}),
+  mk({name:'Anitha Rao',service:'Overhead tank cleaning',tank:'Up to 10,000 L',area:'Nizampet',slot:'Not booked yet',src:'Website form',tag:['Tank clean','g'],unread:1}),
+  mk({name:'Green Valley School',service:'Tank cleaning + lab test',tank:'3 tanks · 23-parameter test',area:'Kompally',slot:'Visit Mon',src:'Google',tag:['Institution','p'],status:'Contacted',bot:false,assigned:'Suresh (Sales)'}),
+]
+chats.forEach(c=>c.first=c.name.split(' ')[0])
+const [pr,rv,lr,sk,ar,gv]=chats
+pr.msgs=[L.sys('🌐 New booking from ozonewash.in · Underground sump · Up to 10,000 L · Kondapur'),L.bot('Hi Priya 👋 Thanks for booking with <b>Ozone Wash</b>! We got your request for an <b>underground sump clean</b> in Kondapur.','10:36 AM'),L.tpl('booking_confirmation',pr,'10:36 AM'),L.in('Do I need to empty the tank before you come?','10:41 AM'),L.bot('No need to empty it 🙂 Please stop using water about 2 hours before the slot. Our crew drains, scrubs, removes sludge and disinfects with ozone.','10:41 AM')]
+rv.msgs=[L.in('Hi, doorstep car wash for my Creta this Sunday?','10:29 AM'),L.bot('Sure Rahul 🚗 For an SUV: EcoRinse ₹499, EcoShield ₹749, OzoneComplete ₹1,099, HygieneElite ₹1,999 (GST extra). Every wash ends with ozone cabin disinfection.','10:29 AM',['📅 Book a wash']),L.in('OzoneComplete please, 8 AM slot','10:31 AM')]
+lr.msgs=[L.sys('📣 Lead from Instagram ad · “Society tank cleaning”'),L.in('We have 12 tanks across 3 blocks. Need a quote and AMC','10:02 AM'),L.bot('Great! Societies get 10% off every tank when you book two or more, and an AMC saves up to 20%. Connecting you to our team.','10:02 AM'),L.agent('Hi, I’m Suresh from Ozone Wash. Can we do a free site visit on Saturday to check tank sizes?','10:05 AM')]
+sk.msgs=[L.tpl('crew_on_the_way',sk,'Thu'),L.tpl('certificate_ready',sk,'9:46 AM'),L.in('Certificate received, thank you!','9:48 AM')]
+ar.msgs=[L.sys('🌐 New enquiry from ozonewash.in · Overhead tank · Nizampet'),L.bot('Hi Anitha 👋 Thanks for contacting <b>Ozone Wash</b>. Pick a date and slot and we’ll confirm on WhatsApp.','9:19 AM',['📅 Choose a slot']),L.in('Water smells bad from the tap. How soon can you come?','9:20 AM')]
+gv.msgs=[L.in('Need tank cleaning with a lab report for 3 tanks','Yesterday'),L.agent('Hello! We do institution audits with a 23-parameter lab test and a hygiene certificate for each tank. Sharing a quote shortly.','Yesterday')]
+
+let cur=chats[0], filter='all', query=''
+const preview=c=>{const m=[...c.msgs].reverse().find(x=>x.k!=='sys');return m?m.text.replace(/<[^>]+>/g,' ').replace(/\s+/g,' '):''}
+const lastTime=c=>{const m=[...c.msgs].reverse().find(x=>x.t);return m?m.t:''}
+function renderList(){
+  const list=chats.filter(c=>(filter==='all'||(filter==='unread'&&c.unread)||(filter==='bot'&&c.bot)||(filter==='human'&&!c.bot))&&(!query||(c.name+c.service).toLowerCase().includes(query)))
+  $('#cnt').textContent=180+chats.length;$('#unr').textContent=chats.reduce((s,c)=>s+(c.unread?1:0),0)
+  $('#chats').innerHTML=list.map(c=>`<button class="chat ${c===cur?'on':''}" data-i="${chats.indexOf(c)}"><div class="av" style="background:${COLORS[chats.indexOf(c)%8]}">${ini(c.name)}</div><div style="flex:1;min-width:0"><div class="nm"><b>${esc(c.name)}</b><span style="font-size:11.5px;color:${c.unread?'#16a34a':'#8b97a3'};font-weight:${c.unread?700:500}">${lastTime(c)}</span></div><div class="msg">${esc(preview(c))}</div><div style="display:flex;gap:6px;align-items:center"><span class="pill ${c.tag[1]}">${c.tag[0]}</span><span style="font-size:11.5px;color:#8b97a3">${c.src}</span>${c.unread?`<span class="unread">${c.unread}</span>`:''}</div></div></button>`).join('')||'<p style="padding:20px;color:var(--mut)">No chats match.</p>'
+}
+function bubble(m){
+  if(m.k==='sys')return `<div class="sys">${m.text}</div>`
+  const lbl=m.lbl==='bot'?'<div class="lbl bot">🤖 AUTO-REPLY</div>':m.lbl==='tpl'?`<div class="lbl tpl">📋 TEMPLATE · ${TPL[m.name].cat.toUpperCase()} · ${m.name}</div>`:m.lbl==='agent'?'<div class="lbl agent">👩‍💼 TEAM</div>':''
+  return `<div class="bub ${m.k}">${lbl}${m.k==='in'?esc(m.text):m.text}${(m.btns||[]).map(b=>`<div class="btn">${b}</div>`).join('')}<div class="t">${m.t||''}${m.k==='out'?' ✓✓':''}</div></div>`
+}
+function renderConv(){
+  const c=cur, i=chats.indexOf(c)
+  $('#cav').style.background=COLORS[i%8];$('#cav').textContent=ini(c.name);$('#cname').textContent=c.name
+  $('#cstate').innerHTML=c.bot?'<span style="color:#16a34a">● Bot handling</span> · '+c.src:'<span style="color:#7c3aed">● '+(c.assigned||'Team')+' replying</span> · '+c.src
+  $('#handover').textContent=c.bot?'Take over from bot':'Hand back to bot'
+  $('#msgs').innerHTML='<div class="day">TODAY</div>'+c.msgs.map(bubble).join('')
+  $('#msgs').scrollTop=1e6
+  const q=c.status==='Completed'?['Thank you 🙏','Ask for review','Offer AMC plan']:['Confirm booking','Crew on the way','Certificate ready','Send price list','Hand over to team']
+  $('#quick').innerHTML=q.map(x=>`<button>${x}</button>`).join('')
+  renderSide()
+}
+const STAT=['New','Contacted','Booked','Completed']
+function renderSide(){
+  const c=cur
+  $('#side').innerHTML=`<div style="text-align:center"><div class="av" style="background:${COLORS[chats.indexOf(c)%8]};width:60px;height:60px;font-size:20px;margin:0 auto">${ini(c.name)}</div><div style="font-weight:800;font-size:16px;margin-top:8px">${esc(c.name)}</div><div style="color:var(--mut);font-size:12.5px">+91 9${(chats.indexOf(c)*7+3)%10}•••• ${4521+chats.indexOf(c)*37}</div></div>
+  <div class="sec">LEAD DETAILS</div>
+  <div class="kv"><span>Status</span><span><select id="st">${STAT.map(s=>`<option ${s===c.status?'selected':''}>${s}</option>`).join('')}</select></span></div>
+  ${[['Service',c.service],['Size',c.tank],['Area',c.area],['Slot',c.slot],['Booking ID',c.rid],['Source',c.src],['Assigned',c.assigned||'Unassigned']].map(([k,v])=>`<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join('')}
+  <div class="sec">TAGS</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="pill ${c.tag[1]}">${c.tag[0]}</span><span class="pill o">${c.area}</span>${c.status==='Booked'?'<span class="pill b">Booked</span>':''}</div>
+  <div class="sec">NOTES</div><textarea placeholder="Add a note for your team…" style="width:100%;margin-top:8px;border:1px solid #e1e6eb;border-radius:10px;padding:8px;font:inherit;font-size:13px;min-height:60px;resize:vertical"></textarea>`
+  $('#st').onchange=e=>{c.status=e.target.value;toast(`<b>✓</b> ${esc(c.name)} moved to <b>${c.status}</b>`);renderBoard()}
+}
+function openChat(c){cur=c;c.unread=0;renderList();renderConv();$('#v-inbox').classList.add('chatopen')}
+function push(m){cur.msgs.push(m);renderConv();renderList()}
+function botReply(c,text){
+  const t=text.toLowerCase();setTimeout(()=>{
+    if(cur!==c)return
+    let r
+    if(/price|cost|fee|charge|how much|rate/.test(t))r=c.service.includes('car')?'Car wash for an SUV: EcoRinse ₹499, EcoShield ₹749, OzoneComplete ₹1,099, HygieneElite ₹1,999 (GST extra).':'One tank up to 10,000 L is ₹3,500, and 10,001–20,000 L is ₹6,500 (GST extra). Two or more tanks get 10% off every tank 👍'
+    else if(/empty|water|prepare|before/.test(t))r='No need to empty it 🙂 Please stop using water about 2 hours before the slot. Our crew drains, scrubs, removes sludge and disinfects with ozone.'
+    else if(/certificate|report|proof|test/.test(t))r='After every clean you get a QR-signed hygiene certificate with before and after photos and the water test results, right here on WhatsApp 📄'
+    else if(/soon|today|when|time|slot|come/.test(t))r='We work daily, 8 am – 8 pm. The earliest slot in your area is today 4 – 6 PM. Shall I book it?'
+    else if(/human|call|person|agent|talk/.test(t)){r='Connecting you to our team now 🙋 Someone will reply shortly.';c.bot=false;c.assigned='Suresh (Sales)'}
+    else r='Got it 👍 Our team will check and confirm here shortly. Anything else about your booking?'
+    push(L.bot(r,now()))
+  },900)
+}
+function sendAgent(text){if(!text.trim())return;push(L.agent(esc(text),now()))}
+
+// customer reply simulation (so the demo feels live)
+function customerSays(c,text,delay=1600){setTimeout(()=>{c.msgs.push(L.in(text,now()));if(cur!==c)c.unread++;if(cur===c)renderConv();renderList();if(c.bot)botReply(c,text)},delay)}
+
+$('#chats').onclick=e=>{const b=e.target.closest('.chat');if(b)openChat(chats[b.dataset.i])}
+$('#back').onclick=()=>$('#v-inbox').classList.remove('chatopen')
+$('#filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;[...$('#filters').children].forEach(x=>x.classList.toggle('on',x===b));renderList()}
+$('#q').oninput=e=>{query=e.target.value.toLowerCase();renderList()}
+$('#send').onclick=()=>{sendAgent($('#txt').value);$('#txt').value=''}
+$('#txt').onkeydown=e=>{if(e.key==='Enter'){sendAgent(e.target.value);e.target.value=''}}
+$('#handover').onclick=()=>{cur.bot=!cur.bot;if(!cur.bot)cur.assigned=cur.assigned||'Ravi (Crew lead)';push(L.sys(cur.bot?'🤖 Bot is handling this chat again':'👩‍💼 '+cur.assigned+' took over from the bot'))}
+$('#quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.textContent
+  if(x==='Confirm booking'){if(/Not booked|Site/.test(cur.slot))cur.slot='Today · 4 – 6 PM';push(L.tpl('booking_confirmation',cur,now()));cur.status='Booked';renderSide();renderBoard()}
+  else if(x==='Crew on the way'){push(L.tpl('crew_on_the_way',cur,now()));customerSays(cur,'Okay, I’m at home 👍',2000)}
+  else if(x==='Certificate ready'){push(L.tpl('certificate_ready',cur,now()));cur.status='Completed';cur.tag=['Completed','n'];renderSide();renderBoard();customerSays(cur,'Got the certificate, water looks so clear now! 🙏')}
+  else if(x==='Send price list')push(L.agent('<b>Ozone Wash tank cleaning</b> (one tank, GST extra)<br>Up to 10,000 L · ₹3,500<br>10,001–20,000 L · ₹6,500<br>20,001–30,000 L · ₹8,000<br>Two or more tanks: 10% off every tank<div class="btn">📅 Book now</div>',now()))
+  else if(x==='Hand over to team')$('#handover').click()
+  else if(x==='Ask for review')push(L.agent('Glad we could help! Could you rate us on Google? It takes 10 seconds ⭐<div class="btn">⭐ Rate Ozone Wash</div>',now()))
+  else if(x==='Offer AMC plan')push(L.agent('Keep your tank clean all year 💧 With an AMC you pay <b>₹2,800 per visit</b> on the monthly plan (20% below one-time). Quarterly saves 15%.<div class="btn">📅 Start AMC</div>',now()))
+  else push(L.agent(x,now()))}
+$('#opentpl').onclick=()=>{
+  $('#mtitle').textContent='Send a template to '+cur.first
+  $('#mbody').innerHTML='<p style="color:var(--mut);font-size:13px">Approved templates can be sent anytime, even after the 24-hour window.</p>'+Object.entries(TPL).map(([k,v])=>`<button class="opt" data-k="${k}"><code style="font-weight:700">${k}</code> <span class="pill ${v.c}" style="margin-left:6px">${v.cat}</span><p>${v.raw}</p></button>`).join('')
+  $('#modal').classList.add('on')}
+$('#mbody').onclick=e=>{const b=e.target.closest('.opt');if(!b||!b.dataset.k)return;push(L.tpl(b.dataset.k,cur,now()));$('#modal').classList.remove('on')}
+$('#mclose').onclick=()=>$('#modal').classList.remove('on')
+$('#modal').onclick=e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('on')}
+
+// simulate a new lead from the website
+const NEWLEADS=[
+  {name:'Pooja Sharma',phone:'',service:'Overhead tank cleaning',size:'Up to 10,000 L',area:'Madhapur',date:'',slot:'4 – 6 PM',price:'₹3,500'},
+  {name:'Venkat Raju',phone:'',service:'Underground sump cleaning',size:'10,001 – 20,000 L',area:'KPHB',date:'',slot:'10 AM – 12 PM',price:'₹6,500'},
+  {name:'Sneha Patel',phone:'',service:'Ozone Auto car wash',size:'SUV · OzoneComplete',area:'Jubilee Hills',date:'',slot:'8 – 10 AM',price:'₹1,099'},
+  {name:'Rajesh Yadav',phone:'',service:'Sintex / plastic tank cleaning',size:'Up to 10,000 L',area:'Suchitra',date:'',slot:'2 – 4 PM',price:'₹3,500'},
+]
+const fmtDate=v=>{const d=v?new Date(v+'T00:00'):new Date(Date.now()+864e5);return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}
+function newBooking(d,fromSite){
+  const car=d.service.includes('car')
+  const c=mk({name:d.name,service:d.service,tank:d.size,area:d.area,slot:fmtDate(d.date)+' · '+d.slot,src:'Website form',tag:car?['Car wash','b']:['Tank clean','g'],unread:1,status:'New',phone:d.phone})
+  c.first=d.name.split(' ')[0]
+  c.msgs=[L.sys(`🌐 New booking from ozonewash.in · ${d.service} · ${d.size} · ${d.area}${d.addons?' · + '+d.addons:''} · est. ${d.price}`)]
+  chats.unshift(c);c.isNew=true;renderList();renderBoard()
+  toast(`<b>🔔 New booking</b> ${esc(c.name)} · ${esc(d.service)}<br><span style="opacity:.75;font-size:12.5px">${esc(d.area)} · ${esc(c.slot)} · WhatsApp confirmation going out…</span>`)
+  setTimeout(()=>{c.msgs.push(L.bot(`Hi ${esc(c.first)} 👋 Thanks for booking with <b>Ozone Wash</b>! Confirming your slot now.`,now()));renderList();if(cur===c)renderConv()},1200)
+  setTimeout(()=>{c.msgs.push(L.tpl('booking_confirmation',c,now()));c.status='Booked';renderList();renderBoard();if(cur===c){renderConv()}},2400)
+  customerSays(c,car?'Do you need water and power from my side?':'Do I need to empty the tank before you come?',6000)
+  return c
+}
+let ni=0
+$('#sim').onclick=()=>{const d=NEWLEADS[ni++%NEWLEADS.length];newBooking({...d,name:d.name+(ni>NEWLEADS.length?' '+ni:'')})}
+
+// booking website form
+const SIZES={tank:[['Up to 10,000 L',3500],['10,001 – 20,000 L',6500],['20,001 – 30,000 L',8000],['30,001 – 40,000 L',9000],['40,001 – 50,000 L',10000],['50,001 – 1,00,000 L',15000]],
+  car:[['Hatchback · EcoRinse',399],['Sedan / SUV · EcoRinse',499],['Hatchback · EcoShield',599],['Sedan / SUV · EcoShield',749],['Hatchback · OzoneComplete',899],['Sedan / SUV · OzoneComplete',1099],['Hatchback · HygieneElite',1499],['Sedan / SUV · HygieneElite',1999]]}
+const inr=n=>'₹'+n.toLocaleString('en-IN')
+function fillSizes(){const car=$('#bService').value.includes('car');$('#bSizeLbl').firstChild.textContent=car?'Car and package':'Tank size';$('#bSize').innerHTML=SIZES[car?'car':'tank'].map(([l,p])=>`<option value="${l}|${p}">${l} · ${inr(p)}</option>`).join('');$('#bAddWrap').style.display=car?'none':'';calcEst()}
+function calcEst(){let p=+$('#bSize').value.split('|')[1];if(!$('#bService').value.includes('car'))document.querySelectorAll('#bAddWrap input:checked').forEach(x=>p+=+x.value.split('|')[1]);$('#bEst').textContent=inr(p);return p}
+$('#bService').onchange=fillSizes;$('#bSize').onchange=calcEst;$('#bAddWrap').onchange=calcEst
+$('#bDate').value=new Date(Date.now()+864e5).toISOString().slice(0,10);fillSizes()
+function liveReady(){const ok=!!sessionStorage.getItem('lvPin');$('#bLiveHint').textContent=ok?'Live sending is connected.':'Connect first in the ⚡ Live test tab.';$('#bLiveHint').style.color=ok?'#15803d':'#92400e';return ok}
+$('#bform').onsubmit=async e=>{e.preventDefault()
+  const f=new FormData(e.target),car=f.get('service').includes('car')
+  const addons=car?'':[...document.querySelectorAll('#bAddWrap input:checked')].map(x=>x.value.split('|')[0]).join(', ')
+  const d={name:f.get('name').trim(),phone:f.get('phone').trim(),service:f.get('service'),size:f.get('size').split('|')[0],area:f.get('area'),date:f.get('date'),slot:f.get('slot'),addons,price:inr(calcEst())}
+  const c=newBooking(d,true)
+  const live=$('#bLive').checked
+  e.target.innerHTML=`<div class="done"><div class="big">✅</div><h3 style="color:#0c4a6e;font-size:20px;margin-top:6px">Booking received, ${esc(c.first)}!</h3><p style="color:#475569;margin-top:6px">Booking ID <b>${c.rid}</b> · ${esc(c.slot)}<br>${live?'Check WhatsApp: your confirmation is on its way.':'The confirmation goes to your WhatsApp.'}</p><button type="button" class="bookbtn" style="margin-top:16px;padding:0 22px" onclick="show('inbox');openChat(chats.find(x=>x.rid==='${c.rid}'))">See it in the admin dashboard →</button><br><button type="button" style="margin-top:10px;color:#0284c7;font-weight:700" onclick="location.reload()">Make another booking</button></div>`
+  if(live&&d.phone){$('#lvTo').value=d.phone;const k='booking_confirmation';const vals=[c.first,d.service,d.size,c.slot,d.area,c.rid];document.querySelectorAll(`input[data-k="${k}"]`).forEach((x,j)=>x.value=vals[j]);const ok=await lvSend(k);c.msgs.push(L.sys(ok?'📲 Real WhatsApp confirmation sent to '+esc(d.phone):'⚠️ Live WhatsApp send failed. See the ⚡ Live test log.'));renderList();if(cur===c)renderConv()}
+}
+document.addEventListener('visibilitychange',liveReady)
+
+// leads board
+function renderBoard(){
+  const all=chats.length
+  $('#stats').innerHTML=[['New leads this week',70+all,'+18% vs last week','#2563eb'],['Replied in under 1 min','98%','Auto-reply on WhatsApp','#16a34a'],['Bookings',29+chats.filter(c=>c.status==='Booked').length,'41% of leads','#16a34a'],['From website form',40+chats.filter(c=>c.src==='Website form').length,'58% of leads','#ea580c'],['Certificates sent',26+chats.filter(c=>c.status==='Completed').length,'via WhatsApp template','#7c3aed']].map(([l,v,s,c])=>`<div class="stat"><div class="l">${l}</div><div class="v">${v}</div><div class="s" style="color:${c}">${s}</div></div>`).join('')
+  const col={'New':'#2563eb','Contacted':'#ea580c','Booked':'#16a34a','Completed':'#7c3aed'}
+  $('#board').innerHTML=STAT.map(s=>{const items=chats.filter(c=>c.status===s);return `<div class="colm" data-s="${s}"><h3><i style="background:${col[s]}"></i>${s}<span>${items.length}</span></h3>${items.map(c=>`<button class="card ${c.isNew?'new':''}" draggable="true" data-i="${chats.indexOf(c)}"><div style="display:flex;align-items:center;gap:8px"><div class="av" style="background:${COLORS[chats.indexOf(c)%8]};width:28px;height:28px;font-size:11px">${ini(c.name)}</div><b>${esc(c.name)}</b></div><div class="w">${esc(c.service)} · ${esc(c.tank)} · ${esc(c.area)}</div><div class="f"><span class="pill ${c.src==='Website form'||c.src==='WhatsApp'?'g':c.src.includes('ad')?'b':'n'}">${c.src==='Website form'?'🌐 ':c.src==='WhatsApp'?'💬 ':c.src.includes('ad')?'📣 ':''}${c.src}</span><span>${c.rid}</span></div></button>`).join('')}</div>`}).join('')
+  chats.forEach(c=>c.isNew=false)
+}
+let drag=null
+$('#board').addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(c)drag=chats[c.dataset.i]})
+$('#board').addEventListener('dragover',e=>{const col=e.target.closest('.colm');if(col){e.preventDefault();document.querySelectorAll('.colm').forEach(x=>x.classList.toggle('drop',x===col))}})
+$('#board').addEventListener('drop',e=>{const col=e.target.closest('.colm');document.querySelectorAll('.colm').forEach(x=>x.classList.remove('drop'));if(col&&drag){drag.status=col.dataset.s;toast(`<b>✓</b> ${esc(drag.name)} moved to <b>${drag.status}</b>`);renderBoard();if(drag===cur)renderSide()}drag=null})
+$('#board').addEventListener('click',e=>{const c=e.target.closest('.card');if(c){show('inbox');openChat(chats[c.dataset.i])}})
+
+// templates & broadcasts
+$('#tgrid').innerHTML=Object.entries(TPL).map(([k,v])=>`<div class="tcard"><div style="display:flex;align-items:center;gap:8px"><code>${k}</code><span class="pill g" style="margin-left:auto">✓ Approved</span></div><div style="display:flex;gap:6px;margin-top:8px"><span class="pill ${v.c}">${v.cat}</span><span class="pill n">English</span><span class="pill n">Telugu</span></div><div class="prev"><div>${v.raw}${v.btns.map(b=>`<div class="btn">${b}</div>`).join('')}</div></div><div class="tfoot"><span>Sent: <b style="color:#1f2933">${v.sent.toLocaleString('en-IN')}</b></span><span>Read rate: <b style="color:#16a34a">${v.read}%</b></span></div></div>`).join('')
+const BC=[['Quarterly tank-clean reminder','Customers · 90+ days',1850,'78%',['g','Sent']],['Monsoon offer: free anti-algae','All customers',2430,'74%',['g','Sent']],['Society AMC plans','Society committees',120,'—',['o','Scheduled · Mon 10 AM']],['Weekend car wash slots','Car wash customers',640,'81%',['g','Sent']]]
+function renderBC(){
+  $('#bcstats').innerHTML=[['Sent to','1,850'],['Delivered','1,812 · 98%'],['Read','1,421 · 78%'],['Booked a clean','96']].map(([l,v],i)=>`<div class="stat" style="${i===3?'background:#e9f9ef':''}"><div class="l">${l}</div><div class="v" style="font-size:22px;${i===3?'color:#15803d':''}">${v}</div></div>`).join('')
+  $('#bcrows').innerHTML=BC.map(([a,b,c,d,[k,s]])=>`<tr><td><b>${a}</b></td><td style="color:#4b5563">${b}</td><td>${typeof c==='number'?c.toLocaleString('en-IN'):c}</td><td>${d}</td><td><span class="pill ${k}">${s}</span></td></tr>`).join('')
+}
+$('#newbc').onclick=()=>{
+  $('#mtitle').textContent='New broadcast'
+  $('#mbody').innerHTML='<p style="color:var(--mut);font-size:13px">Pick a template and an audience.</p>'+[['next_clean_reminder','Customers · last clean 90+ days ago · 1,850'],['certificate_ready','Customers cleaned this week · 64'],['login_otp','Test send · 1']].map(([k,a])=>`<button class="opt" data-bc="${k}" data-a="${a}"><code style="font-weight:700">${k}</code><p>Audience: ${a}</p></button>`).join('')
+  $('#modal').classList.add('on')}
+$('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-bc]');if(!b)return;const n=parseInt(b.dataset.a.split('·').pop().replace(/,/g,''))||1;BC.unshift([b.dataset.bc.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()),b.dataset.a.split('·')[0].trim(),n,'—',['o','Sending…']]);renderBC();$('#modal').classList.remove('on');toast(`<b>Broadcast started</b> · sending to ${n.toLocaleString('en-IN')} customers`);setTimeout(()=>{BC[0][3]='0%';BC[0][4]=['g','Sent'];renderBC()},2500)})
+
+// navigation
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('.rail button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));$('#crumb').textContent={site:'Booking website',inbox:'Team inbox',leads:'Leads',templates:'Templates',broadcasts:'Broadcasts',live:'Live WhatsApp test'}[v]}
+document.querySelector('.rail').onclick=e=>{const b=e.target.closest('button[data-view]');if(b)show(b.dataset.view)}
+let tt;function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+
+// ---------- live WhatsApp test ----------
+// Text must match the templates created in WhatsApp Manager exactly (see quotes/ozone-wash/LIVE-DEMO-SETUP.md)
+const LIVE={
+  booking_confirmation:{cat:'Utility',title:'Booking confirmed',vars:[['Customer name','Priya'],['Service','Underground sump cleaning'],['Size','Up to 10,000 L'],['Date and slot','Sat 3 Jan · 10 AM – 12 PM'],['Area','Kondapur'],['Booking ID','OW-24817']],
+    text:v=>`Hi ${v[0]}, your Ozone Wash booking is confirmed ✅\n\nService: ${v[1]}\nSize: ${v[2]}\nDate and slot: ${v[3]}\nArea: ${v[4]}\nBooking ID: ${v[5]}\n\nOur crew will message you here before they arrive.`,btns:['Reschedule']},
+  crew_on_the_way:{cat:'Utility',title:'Crew on the way',vars:[['Customer name','Priya'],['Booking ID','OW-24817'],['Arrival time','10:30 AM']],
+    text:v=>`Hi ${v[0]}, our Ozone Wash crew is on the way for booking ${v[1]} and will reach you by ${v[2]}. Please keep the tank area accessible.`,btns:['Call crew']},
+  certificate_ready:{cat:'Utility',title:'Certificate ready',vars:[['Booking ID','OW-24817']],
+    text:v=>`Your cleaning for booking ${v[0]} is complete 💧 Water was tested before and after. Your QR-signed hygiene certificate with before and after photos is ready.`,btns:['View certificate']},
+  next_clean_reminder:{cat:'Marketing',title:'Next clean reminder',vars:[['Customer name','Priya']],
+    text:v=>`*Time for your next tank clean*\n\nHi ${v[0]}, it has been 3 months since your last tank clean. Book this week and get a free anti-algae treatment.`,btns:['Book now','Stop promotions']},
+  hello_world:{cat:'Utility',title:'Hello world',vars:[],text:()=>'*Hello World*\n\nWelcome and congratulations!! This message demonstrates your ability to send a WhatsApp message notification from the Cloud API, hosted by Meta. Thank you for taking the time to test with us.\n\nWhatsApp Business Platform sample message'},
+}
+const liveStep=(k,i)=>{const t=LIVE[k];return `<div class="step" data-k="${k}"><div class="top2">${i?`<span class="num">${i}</span>`:''}<b>${t.title}</b><code style="font-size:12px;color:var(--mut)">${k}</code><span class="st" id="st-${k}"></span><button class="sendbtn ${t.cat==='Marketing'?'alt':''}" data-send="${k}">Send</button></div><div class="vars">${t.vars.map(([l,d],j)=>`<label class="fld">${l}<input data-k="${k}" data-j="${j}" value="${esc(d)}"></label>`).join('')}</div></div>`}
+$('#lvUtility').innerHTML=['booking_confirmation','crew_on_the_way','certificate_ready'].map((k,i)=>liveStep(k,i+1)).join('')
+$('#lvMarketing').innerHTML=liveStep('next_clean_reminder')
+const lvVals=k=>[...document.querySelectorAll(`input[data-k="${k}"]`)].map(x=>x.value.trim())
+function lvPreview(k){const t=LIVE[k];$('#lvPrev').innerHTML=esc(t.text(lvVals(k))).replace(/\*([^*]+)\*/g,'<b>$1</b>')+(t.btns||[]).map(b=>`<div class="btn">${esc(b)}</div>`).join('')}
+$('#v-live').addEventListener('input',e=>{if(e.target.dataset.k)lvPreview(e.target.dataset.k)})
+$('#v-live').addEventListener('focusin',e=>{const s=e.target.closest('.step');if(s)lvPreview(s.dataset.k)})
+$('#lvPin').value=sessionStorage.getItem('lvPin')||'';$('#lvTo').value=sessionStorage.getItem('lvTo')||''
+function lvLog(cls,html){const l=$('#lvLog');if(l.firstElementChild&&l.firstElementChild.textContent==='Nothing sent yet.')l.innerHTML='';l.insertAdjacentHTML('afterbegin',`<div class="${cls}"><b>${now()}</b> · ${html}</div>`)}
+$('#lvCheck').onclick=async()=>{setTimeout(liveReady,1500);
+  const pin=$('#lvPin').value.trim();sessionStorage.setItem('lvPin',pin);sessionStorage.setItem('lvTo',$('#lvTo').value.trim())
+  $('#lvConn').textContent='Checking…'
+  try{const r=await fetch('/api/demo-send?pin='+encodeURIComponent(pin));const d=await r.json()
+    if(!d.ok){$('#lvConn').innerHTML=`<span style="color:#b91c1c">✗ ${esc(d.error)}</span>`;return}
+    if(!d.templates){$('#lvConn').innerHTML='<span style="color:#15803d">✓ Connected to the WhatsApp Cloud API.</span> Ready to send.';return}
+    const st={};d.templates.forEach(t=>st[t.name]=t.status)
+    $('#lvConn').innerHTML='<span style="color:#15803d">✓ Connected.</span> Template status: '+Object.keys(LIVE).filter(k=>k!=='hello_world').map(k=>`<span class="pill ${st[k]==='APPROVED'?'g':st[k]?'o':'n'}" style="margin:2px">${k}: ${st[k]?st[k].toLowerCase():'not created'}</span>`).join('')
+  }catch{$('#lvConn').innerHTML='<span style="color:#b91c1c">✗ Could not reach the server. Open this page on aireplo.si.</span>'}
+}
+async function lvSend(k){
+  const to=$('#lvTo').value.trim(),pin=$('#lvPin').value.trim()
+  if(!to){toast('Enter the client’s WhatsApp number first');$('#lvTo').focus();return false}
+  sessionStorage.setItem('lvPin',pin);sessionStorage.setItem('lvTo',to);lvPreview(k)
+  const btn=document.querySelector(`[data-send="${k}"]`);btn.disabled=true;const st=$('#st-'+k);if(st){st.textContent='Sending…';st.style.color='#b45309'}
+  try{
+    const r=await fetch('/api/demo-send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,to,template:k,params:lvVals(k)})})
+    const d=await r.json().catch(()=>({ok:false,error:'Server error ('+r.status+')'}))
+    if(d.ok){lvLog('ok',`✓ <b>${k}</b> sent to ${esc(d.to)}`);if(st){st.textContent='✓ Sent';st.style.color='#15803d'};toast(`<b>✓ Sent</b> ${k} on WhatsApp`);return true}
+    lvLog('bad',`✗ <b>${k}</b>: ${esc(d.error)}`);if(st){st.textContent='✗ Failed';st.style.color='#b91c1c'};return false
+  }catch{lvLog('bad',`✗ <b>${k}</b>: could not reach the server. Open this page on aireplo.si.`);if(st){st.textContent='✗ Failed';st.style.color='#b91c1c'};return false}
+  finally{btn.disabled=false}
+}
+$('#v-live').addEventListener('click',e=>{const b=e.target.closest('[data-send]');if(b)lvSend(b.dataset.send)})
+$('#lvFlow').onclick=async()=>{const b=$('#lvFlow');b.disabled=true
+  for(const [i,k] of ['booking_confirmation','crew_on_the_way','certificate_ready'].entries()){if(i)await new Promise(r=>setTimeout(r,5000));if(!await lvSend(k))break}
+  b.disabled=false}
+
+renderList();renderConv();renderBoard();renderBC();liveReady()
+if(innerWidth<=760)$('#v-inbox').classList.remove('chatopen')
+</script>
+</body>
+</html>
