@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>JaaGa WhatsApp dashboard demo</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#22c55e;--gd:#15803d;--ink:#0b1117;--line:#e6eaee;--mut:#6b7785;--bg:#f5f7f9}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:Inter,system-ui,sans-serif;font-size:14px;color:#1f2933;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.banner{background:#fff8d6;color:#7a5b00;font-size:12.5px;text-align:center;padding:6px 12px;border-bottom:1px solid #f1e3a0}
+.banner b{color:#5c4400}
+.app{flex:1;display:flex;min-height:0}
+.rail{width:64px;background:var(--ink);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:6px;color:#8b97a3;flex-shrink:0}
+.rail .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#4ade80,#16a34a);display:grid;place-items:center;color:#fff;font-weight:800;margin-bottom:10px}
+.rail button{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;position:relative}
+.rail button:hover{background:rgba(255,255,255,.06);color:#fff}
+.rail button.on{background:rgba(34,197,94,.16);color:#4ade80}
+.rail button[data-tip]:hover:after{content:attr(data-tip);position:absolute;left:52px;background:#111;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:9}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:16px;flex-shrink:0}
+.brand{font-weight:800;font-size:17px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand small{font-weight:600;font-size:12px;color:var(--gd);background:#e9f9ef;border-radius:99px;padding:3px 9px}
+.search{flex:1;max-width:480px;margin:0 auto;height:38px;border:1px solid #e1e6eb;border-radius:10px;display:flex;align-items:center;gap:8px;padding:0 12px;color:#94a0ab}
+.search input{border:0;outline:0;flex:1;font:inherit;color:#1f2933;background:none}
+.conn{font-size:11px;font-weight:700;color:var(--gd);text-align:right;line-height:1.3;white-space:nowrap}
+.conn b{display:block;font-size:14px;color:#1f2933}
+.simbtn{background:var(--g);color:#fff;font-weight:700;border-radius:10px;padding:9px 14px;white-space:nowrap}
+.simbtn:hover{filter:brightness(1.05)}
+.view{flex:1;display:none;min-height:0}
+.view.on{display:flex}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:13px;flex-shrink:0}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.g{background:#e9f9ef;color:#15803d}.b{background:#e8f1fe;color:#1d4ed8}.o{background:#fff4e5;color:#b45309}.p{background:#f3e8ff;color:#7e22ce}.n{background:#eef1f4;color:#4b5563}
+.h{font-weight:800;font-size:22px}
+/* inbox */
+.list{width:360px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0}
+.list-head{padding:14px 16px 8px;display:flex;justify-content:space-between;align-items:center}
+.filters{display:flex;gap:6px;padding:0 16px 10px;flex-wrap:wrap}
+.filters button{border:1px solid #e1e6eb;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600;color:#4b5563}
+.filters button.on{background:var(--g);border-color:var(--g);color:#fff}
+.chats{overflow-y:auto;flex:1}
+.chat{display:flex;gap:11px;padding:12px 16px;border-top:1px solid #f0f2f4;cursor:pointer;text-align:left;width:100%}
+.chat:hover{background:#fafbfc}
+.chat.on{background:#f0fbf4;box-shadow:inset 3px 0 var(--g)}
+.chat .nm{display:flex;justify-content:space-between;gap:8px}
+.chat .msg{color:#5b6773;font-size:13px;margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unread{margin-left:auto;background:var(--g);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:2px 7px}
+.conv{flex:1;display:flex;flex-direction:column;min-width:0}
+.conv-head{height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 18px;flex-shrink:0}
+.back{display:none;font-size:20px;padding:0 6px}
+.msgs{flex:1;overflow-y:auto;background:#efeae2;background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:18px 18px;padding:16px 22px;display:flex;flex-direction:column;gap:9px}
+.sys{align-self:center;background:#fff8d6;border-radius:8px;padding:5px 12px;font-size:12px;color:#7a5b00;text-align:center}
+.day{align-self:center;background:#fff;border-radius:8px;padding:3px 11px;font-size:11.5px;color:#5b6773}
+.bub{max-width:min(440px,80%);border-radius:12px;padding:8px 12px 5px;box-shadow:0 1px 1px rgba(0,0,0,.06);line-height:1.45;animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}}
+.bub.in{align-self:flex-start;background:#fff;border-top-left-radius:3px}
+.bub.out{align-self:flex-end;background:#d9fdd3;border-top-right-radius:3px}
+.bub .t{text-align:right;font-size:11px;color:#7a8691;margin-top:2px}
+.bub .lbl{font-size:11px;font-weight:700;margin-bottom:3px}
+.bub .lbl.bot{color:#2563eb}.bub .lbl.tpl{color:#15803d}.bub .lbl.agent{color:#7c3aed}
+.bub .btn{margin:7px -12px -1px;border-top:1px solid rgba(0,0,0,.08);padding:7px 0 2px;text-align:center;color:#0284c7;font-weight:700}
+.typing{align-self:flex-end;background:#d9fdd3;border-radius:12px;padding:10px 14px;font-size:20px;letter-spacing:2px;color:#4b5563}
+.composer{background:#fff;border-top:1px solid var(--line);padding:10px 16px;flex-shrink:0}
+.quick{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto}
+.quick button{border:1px solid #e1e6eb;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:600;color:#374151;white-space:nowrap}
+.quick button:hover{border-color:var(--g);color:var(--gd)}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1;height:42px;border:1px solid #e1e6eb;border-radius:12px;padding:0 14px;font:inherit;outline:0}
+.row input:focus{border-color:var(--g)}
+.tplbtn{height:42px;padding:0 14px;border-radius:12px;background:#e9f9ef;color:var(--gd);font-weight:700}
+.send{width:42px;height:42px;border-radius:12px;background:var(--g);color:#fff;display:grid;place-items:center}
+.side{width:310px;background:#fff;border-left:1px solid var(--line);padding:18px;overflow-y:auto;flex-shrink:0}
+.sec{margin-top:16px;font-size:11px;font-weight:800;letter-spacing:.1em;color:#8b97a3}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f0f2f4;font-size:13px}
+.kv span:first-child{color:var(--mut)}.kv span:last-child{font-weight:600;text-align:right}
+.side select{font:inherit;font-weight:600;border:1px solid #e1e6eb;border-radius:8px;padding:3px 6px}
+.tl{display:flex;gap:8px;margin-top:8px;font-size:12.5px}
+.tl i{width:6px;height:6px;border-radius:50%;background:var(--g);margin-top:6px;flex-shrink:0}
+.tl em{font-style:normal;color:#8b97a3;width:54px;flex-shrink:0}
+/* pages */
+.page{flex:1;padding:20px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+.ph{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ph .sub{color:var(--mut)}
+.ph .act{margin-left:auto}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat .l{color:var(--mut);font-size:12.5px}.stat .v{font-size:28px;font-weight:800;color:var(--ink);margin-top:2px}.stat .s{font-size:12px;font-weight:600}
+.board{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;align-items:start}
+.colm{background:#eef1f4;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:9px;min-height:200px}
+.colm h3{font-size:14px;display:flex;align-items:center;gap:7px;padding:2px 4px}
+.colm h3 i{width:9px;height:9px;border-radius:50%}
+.colm h3 span{color:var(--mut);font-weight:600}
+.card{background:#fff;border-radius:12px;padding:11px;box-shadow:0 1px 2px rgba(0,0,0,.05);cursor:grab;text-align:left;width:100%}
+.card:hover{box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.card.new{animation:flash 1.6s ease}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--g)}100%{box-shadow:0 1px 2px rgba(0,0,0,.05)}}
+.card .w{margin-top:7px;font-size:12.5px;color:#374151}
+.card .f{display:flex;justify-content:space-between;align-items:center;margin-top:7px;gap:6px}
+.card .f span:last-child{font-size:11.5px;color:var(--mut);font-weight:600}
+.colm.drop{outline:2px dashed var(--g)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column}
+.tcard code{font-weight:700;font-size:13px}
+.prev{margin-top:10px;background:#efeae2;border-radius:12px;padding:10px}
+.prev div{background:#fff;border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.45}
+.prev .btn{margin:7px -11px -2px;border-top:1px solid #eee;padding-top:6px;text-align:center;color:#0284c7;font-weight:700;font-size:12.5px}
+.tfoot{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th{background:#f5f7f9;font-size:11.5px;font-weight:800;color:var(--mut);letter-spacing:.06em;text-align:left;padding:11px 16px}
+td{padding:12px 16px;border-top:1px solid #f0f2f4}
+.bc{display:flex;gap:18px;align-items:flex-start}
+.phone{width:300px;flex-shrink:0;border-radius:40px;border:10px solid #1d232b;background:#efeae2;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.15)}
+.phone .hd{background:#075e54;color:#fff;padding:24px 14px 10px;display:flex;align-items:center;gap:9px}
+.phone .bd{padding:12px 10px;display:flex;flex-direction:column;gap:8px;min-height:380px}
+/* modal & toast */
+.modal{position:fixed;inset:0;background:rgba(11,17,23,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:16px;width:min(560px,100%);max-height:85vh;overflow-y:auto;padding:18px}
+.mbox h3{font-size:18px;margin-bottom:4px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.opt:hover{border-color:var(--g);background:#f7fdf9}
+.opt p{font-size:13px;color:#4b5563;margin-top:5px}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;transform:translateY(140%);transition:transform .3s;z-index:60;max-width:360px}
+.toast.on{transform:none}
+.toast b{color:#4ade80}
+@media (max-width:1100px){.side{display:none}.stats{grid-template-columns:repeat(2,1fr)}.board{grid-template-columns:repeat(4,240px);overflow-x:auto}}
+@media (max-width:760px){
+  .rail{position:fixed;bottom:0;left:0;right:0;width:auto;height:58px;flex-direction:row;justify-content:space-around;padding:0 6px;z-index:20}
+  .rail .logo,.rail .sp{display:none}
+  .app{padding-bottom:58px}
+  .search,.conn{display:none}
+  .top{padding:0 12px}
+  .list{width:100%}
+  .conv{display:none}
+  .view.chatopen .list{display:none}.view.chatopen .conv{display:flex}
+  .back{display:block}
+  .page{padding:14px}
+  .bc{flex-direction:column}.phone{align-self:center}
+  .simbtn{padding:8px 10px;font-size:13px}
+  .tplbtn{padding:0 10px}.row input{min-width:0}
+}
+</style>
+</head>
+<body>
+<div class="banner"><b>Demo</b> · sample data to show how JaaGa’s WhatsApp dashboard works · built by <b>Aireplo</b></div>
+<div class="app">
+  <nav class="rail">
+    <div class="logo">ai</div>
+    <button class="on" data-view="inbox" data-tip="Team inbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h4l2 3h4l2-3h4M5 5h14l1 8v6H4v-6z"/></svg></button>
+    <button data-view="leads" data-tip="Leads"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11a3 3 0 100-6M21 20c0-2-1-4-4-5"/></svg></button>
+    <button data-view="templates" data-tip="Templates"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></button>
+    <button data-view="broadcasts" data-tip="Broadcasts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6L7 10zM17 8a5 5 0 010 8"/></svg></button>
+    <div class="sp" style="flex:1"></div>
+  </nav>
+  <div class="main">
+    <header class="top">
+      <div class="brand">JaaGa <small id="crumb">Team inbox</small></div>
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="Search chats by name or service…"></label>
+      <button class="simbtn" id="sim">+ Simulate new lead</button>
+      <div class="conn">CONNECTED<b>+91 85209 59966</b></div>
+    </header>
+
+    <section class="view on" id="v-inbox">
+      <div class="list">
+        <div class="list-head"><div><div class="h" style="font-size:19px">Chats</div><div style="color:var(--mut);font-size:12.5px"><span id="cnt"></span> chats · <b id="unr" style="color:#1f2933"></b> unread</div></div></div>
+        <div class="filters" id="filters"><button class="on" data-f="all">All</button><button data-f="unread">Unread</button><button data-f="bot">Bot</button><button data-f="human">Team</button></div>
+        <div class="chats" id="chats"></div>
+      </div>
+      <div class="conv">
+        <div class="conv-head"><button class="back" id="back">←</button><div class="av" id="cav"></div><div style="min-width:0"><b id="cname" style="font-size:15px"></b><div id="cstate" style="font-size:12.5px;font-weight:600"></div></div>
+          <button class="pill n" id="handover" style="margin-left:auto;padding:7px 12px">Take over from bot</button></div>
+        <div class="msgs" id="msgs"></div>
+        <div class="composer">
+          <div class="quick" id="quick"></div>
+          <div class="row"><input id="txt" placeholder="Type a reply…" autocomplete="off"><button class="tplbtn" id="opentpl">Template</button><button class="send" id="send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2-6z"/></svg></button></div>
+        </div>
+      </div>
+      <aside class="side" id="side"></aside>
+    </section>
+
+    <section class="view" id="v-leads"><div class="page">
+      <div class="ph"><div class="h">Leads</div><span class="sub">Every enquiry from your website, WhatsApp and ads. Drag cards to change status.</span></div>
+      <div class="stats" id="stats"></div>
+      <div class="board" id="board"></div>
+    </div></section>
+
+    <section class="view" id="v-templates"><div class="page">
+      <div class="ph"><div class="h">Message templates</div><span class="sub">Approved by Meta · send from inbox, broadcasts and automations</span></div>
+      <div class="tgrid" id="tgrid"></div>
+    </div></section>
+
+    <section class="view" id="v-broadcasts"><div class="page">
+      <div class="ph"><div class="h">Broadcasts</div><button class="simbtn act" id="newbc">+ New broadcast</button></div>
+      <div class="bc">
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">
+          <div class="stats" style="grid-template-columns:repeat(4,1fr)" id="bcstats"></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>Campaign</th><th>Audience</th><th>Sent</th><th>Read</th><th>Status</th></tr></thead><tbody id="bcrows"></tbody></table></div>
+        </div>
+        <div><div class="sec" style="margin:0 0 8px">CUSTOMER SEES</div>
+          <div class="phone"><div class="hd"><div class="av" style="background:#fff;color:#075e54;width:34px;height:34px">JG</div><div><b>JaaGa ✅</b><div style="font-size:11.5px;opacity:.8">Business account</div></div></div>
+          <div class="bd">
+            <div class="bub in" style="max-width:100%"><div style="height:104px;border-radius:8px;background:linear-gradient(135deg,#0ea5e9,#22c55e);display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;text-align:center;margin-bottom:7px">🏠 Check before<br>you buy</div>Hi Kavya, buying a plot or flat? Get <b>title verification and a legal opinion</b> before you pay the advance. <b>10% off</b> this week.<div class="t">11:00 AM</div><div class="btn">🔍 Check a property</div></div>
+            <div class="bub out">Check a property<div class="t">11:04 AM ✓✓</div></div>
+            <div class="bub in" style="max-width:100%">Great! Please share the survey number and village of the property 👇<div class="btn">📝 Share details</div></div>
+          </div></div>
+        </div>
+      </div>
+    </div></section>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="mbox"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="mtitle">Send a template</h3><button id="mclose" style="font-size:22px">×</button></div><div id="mbody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const COLORS=['#16a34a','#2563eb','#db2777','#ea580c','#7c3aed','#0891b2','#ca8a04','#0d9488']
+const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()
+const now=()=>new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}).toUpperCase()
+const $=s=>document.querySelector(s)
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+
+const TPL={
+  request_confirmation:{cat:'Utility',c:'g',sent:1240,read:94,body:d=>`<b>Request received ✅</b><br>Service: ${d.service}<br>Survey no: ${d.survey||'—'}<br>Village: ${d.village||'—'}<br>Request ID: ${d.rid}`,raw:'Request received ✅ Service: {{1}} · Survey no: {{2}} · Village: {{3}} · Request ID: {{4}}',btns:['💳 Pay now','📄 Track request']},
+  payment_received:{cat:'Utility',c:'g',sent:1108,read:91,body:d=>`Payment of <b>₹${d.amount||'1,499'}</b> received for ${d.service}. Request ${d.rid} is now in progress. We’ll update you here.`,raw:'Payment of ₹{{1}} received for {{2}}. Request {{3}} is now in progress. We’ll update you here.',btns:['📄 Track request']},
+  documents_ready:{cat:'Utility',c:'g',sent:986,read:96,body:d=>`Your <b>${d.service}</b> is ready 📄 Download your certified copy below. Need anything else for this property?`,raw:'Your {{1}} is ready 📄 Download your certified copy below. Need anything else for this property?',btns:['📥 Download PDF','⭐ Rate us']},
+  title_check_offer:{cat:'Marketing',c:'b',sent:2430,read:78,body:d=>`Hi ${d.first}, buying a plot or flat? Get <b>title verification and a legal opinion</b> before you pay the advance. 10% off this week.`,raw:'Hi {{1}}, buying a plot or flat? Get title verification and a legal opinion before you pay the advance. 10% off this week.',btns:['🔍 Check a property']},
+  login_otp:{cat:'Authentication',c:'o',sent:3612,read:99,body:()=>`<b>${Math.floor(100000+Math.random()*900000)}</b> is your JaaGa login code. For your security, do not share this code.`,raw:'{{1}} is your JaaGa login code. For your security, do not share this code.',btns:['Copy code']},
+}
+
+let rid=10482
+const mk=(o)=>({unread:0,bot:true,status:'New',msgs:[],...o,rid:'JG-'+(rid++)})
+const L={
+  in:(text,t)=>({k:'in',text,t}),
+  bot:(text,t,btns)=>({k:'out',lbl:'bot',text,t,btns}),
+  agent:(text,t)=>({k:'out',lbl:'agent',text,t}),
+  tpl:(name,d,t)=>({k:'out',lbl:'tpl',name,text:TPL[name].body(d),t,btns:TPL[name].btns}),
+  sys:(text)=>({k:'sys',text}),
+}
+const chats=[
+  mk({name:'Srinivas Rao',service:'Encumbrance Certificate',survey:'485/2',village:'Gundla Pochampally',district:'Medchal',src:'Website form',tag:['Encumbrance cert','g'],status:'Paid · In progress',assigned:'Ramesh (Documents)'}),
+  mk({name:'Kavya Reddy',service:'Land records',survey:'214/A',village:'Shamshabad',district:'Ranga Reddy',src:'WhatsApp',tag:['Land records','b'],unread:2}),
+  mk({name:'Mahesh Goud',service:'Title verification',survey:'—',village:'Bachupally',district:'Medchal',src:'Facebook ad',tag:['Title verification','p'],unread:1,status:'Contacted',bot:false,assigned:'Anusha (Legal)'}),
+  mk({name:'Lakshmi Devi',service:'Certified EC copy',survey:'102/1',village:'Ghatkesar',district:'Medchal',src:'WhatsApp',tag:['Delivered','n'],status:'Delivered'}),
+  mk({name:'Arif Hussain',service:'Electricity bill name change',survey:'—',village:'Tolichowki',district:'Hyderabad',src:'Website form',tag:['Bill name change','o'],unread:1}),
+  mk({name:'Sri Sai Builders',service:'Legal opinion · 3 plots',survey:'331, 332, 335',village:'Kompally',district:'Medchal',src:'Google',tag:['Builder','p'],status:'Contacted',bot:false,assigned:'Anusha (Legal)'}),
+]
+chats.forEach(c=>c.first=c.name.split(' ')[0])
+const [sr,kr,mg,ld,ah,sb]=chats
+sr.msgs=[L.sys(`🌐 New lead from jaaga.ai · Encumbrance Certificate · Survey no. 485/2 · Medchal`),L.bot(`Hi Srinivas 👋 Thanks for contacting <b>JaaGa</b>! We got your request for an <b>Encumbrance Certificate (EC)</b> for Survey no. 485/2, Medchal. Please share the owner name and village.`,'10:36 AM',['📝 Share details']),L.in('Owner: K. Ramulu, village Gundla Pochampally','10:38 AM'),L.tpl('request_confirmation',sr,'10:38 AM'),L.in('Paid. How long will it take?','10:41 AM'),L.bot('Payment received ✅ Your certified EC is usually ready in 2–3 working days. We’ll send it here on WhatsApp as a PDF.','10:42 AM')]
+kr.msgs=[L.in('Hi, I need land records for my plot','10:29 AM'),L.bot('Sure Kavya 🙂 Please share the survey number, village and mandal of the land.','10:29 AM'),L.in('Survey no. 214/A, Shamshabad. Can you also find the current owner name?','10:31 AM')]
+mg.msgs=[L.sys('📣 Lead from Facebook ad · “Check before you buy”'),L.in('I’m buying a flat in Bachupally. Need title check before paying advance','10:02 AM'),L.bot('We can do a full title verification with a legal opinion 👍 Connecting you to our legal team.','10:02 AM'),L.agent('Hi Mahesh, I’m Anusha from JaaGa’s legal team. Please share the sale agreement draft and the builder name. We’ll send the quote today.','10:05 AM')]
+ld.msgs=[L.tpl('payment_received',ld,'Yesterday'),L.tpl('documents_ready',ld,'9:46 AM'),L.in('Got the certified copy, thank you!','9:48 AM')]
+ah.msgs=[L.sys('🌐 New lead from jaaga.ai · Electricity bill name change'),L.bot('Hi Arif 👋 For an electricity bill name change we need: the current bill, sale deed and your ID proof. You can send photos here.','9:19 AM',['📎 Upload documents']),L.in('Electricity bill name change for my flat. Will send docs in evening','9:20 AM')]
+sb.msgs=[L.in('Need legal opinion for 3 plots in Kompally, survey 331, 332 and 335','Yesterday'),L.agent('Hello! Yes, we handle bulk legal opinions for builders. Sharing the quote and timeline shortly.','Yesterday')]
+
+let cur=chats[0], filter='all', query=''
+const preview=c=>{const m=[...c.msgs].reverse().find(x=>x.k!=='sys');return m?m.text.replace(/<[^>]+>/g,' ').replace(/\s+/g,' '):''}
+const lastTime=c=>{const m=[...c.msgs].reverse().find(x=>x.t);return m?m.t:''}
+function renderList(){
+  const list=chats.filter(c=>(filter==='all'||(filter==='unread'&&c.unread)||(filter==='bot'&&c.bot)||(filter==='human'&&!c.bot))&&(!query||(c.name+c.service).toLowerCase().includes(query)))
+  $('#cnt').textContent=180+chats.length;$('#unr').textContent=chats.reduce((s,c)=>s+(c.unread?1:0),0)
+  $('#chats').innerHTML=list.map(c=>`<button class="chat ${c===cur?'on':''}" data-i="${chats.indexOf(c)}"><div class="av" style="background:${COLORS[chats.indexOf(c)%8]}">${ini(c.name)}</div><div style="flex:1;min-width:0"><div class="nm"><b>${esc(c.name)}</b><span style="font-size:11.5px;color:${c.unread?'#16a34a':'#8b97a3'};font-weight:${c.unread?700:500}">${lastTime(c)}</span></div><div class="msg">${esc(preview(c))}</div><div style="display:flex;gap:6px;align-items:center"><span class="pill ${c.tag[1]}">${c.tag[0]}</span><span style="font-size:11.5px;color:#8b97a3">${c.src}</span>${c.unread?`<span class="unread">${c.unread}</span>`:''}</div></div></button>`).join('')||'<p style="padding:20px;color:var(--mut)">No chats match.</p>'
+}
+function bubble(m){
+  if(m.k==='sys')return `<div class="sys">${m.text}</div>`
+  const lbl=m.lbl==='bot'?'<div class="lbl bot">🤖 AUTO-REPLY</div>':m.lbl==='tpl'?`<div class="lbl tpl">📋 TEMPLATE · ${TPL[m.name].cat.toUpperCase()} · ${m.name}</div>`:m.lbl==='agent'?'<div class="lbl agent">👩‍💼 TEAM</div>':''
+  return `<div class="bub ${m.k}">${lbl}${m.k==='in'?esc(m.text):m.text}${(m.btns||[]).map(b=>`<div class="btn">${b}</div>`).join('')}<div class="t">${m.t||''}${m.k==='out'?' ✓✓':''}</div></div>`
+}
+function renderConv(){
+  const c=cur, i=chats.indexOf(c)
+  $('#cav').style.background=COLORS[i%8];$('#cav').textContent=ini(c.name);$('#cname').textContent=c.name
+  $('#cstate').innerHTML=c.bot?'<span style="color:#16a34a">● Bot handling</span> · '+c.src:'<span style="color:#7c3aed">● '+(c.assigned||'Team')+' replying</span> · '+c.src
+  $('#handover').textContent=c.bot?'Take over from bot':'Hand back to bot'
+  $('#msgs').innerHTML='<div class="day">TODAY</div>'+c.msgs.map(bubble).join('')
+  $('#msgs').scrollTop=1e6
+  const q=c.status==='Delivered'?['Thank you 🙏','Ask for review','Offer title check']:['Send payment link','Ask for survey no.','Documents ready','Hand over to team']
+  $('#quick').innerHTML=q.map(x=>`<button>${x}</button>`).join('')
+  renderSide()
+}
+const STAT=['New','Contacted','Paid · In progress','Delivered']
+function renderSide(){
+  const c=cur
+  $('#side').innerHTML=`<div style="text-align:center"><div class="av" style="background:${COLORS[chats.indexOf(c)%8]};width:60px;height:60px;font-size:20px;margin:0 auto">${ini(c.name)}</div><div style="font-weight:800;font-size:16px;margin-top:8px">${esc(c.name)}</div><div style="color:var(--mut);font-size:12.5px">+91 9${(chats.indexOf(c)*7+3)%10}•••• ${4521+chats.indexOf(c)*37}</div></div>
+  <div class="sec">LEAD DETAILS</div>
+  <div class="kv"><span>Status</span><span><select id="st">${STAT.map(s=>`<option ${s===c.status?'selected':''}>${s}</option>`).join('')}</select></span></div>
+  ${[['Service',c.service],['Survey no.',c.survey],['Village / area',c.village],['District',c.district],['Request ID',c.rid],['Source',c.src],['Assigned',c.assigned||'Unassigned']].map(([k,v])=>`<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join('')}
+  <div class="sec">TAGS</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="pill ${c.tag[1]}">${c.tag[0]}</span><span class="pill o">${c.district}</span>${c.status.startsWith('Paid')?'<span class="pill b">Paid</span>':''}</div>
+  <div class="sec">NOTES</div><textarea placeholder="Add a note for your team…" style="width:100%;margin-top:8px;border:1px solid #e1e6eb;border-radius:10px;padding:8px;font:inherit;font-size:13px;min-height:60px;resize:vertical"></textarea>`
+  $('#st').onchange=e=>{c.status=e.target.value;toast(`<b>✓</b> ${esc(c.name)} moved to <b>${c.status}</b>`);renderBoard()}
+}
+function openChat(c){cur=c;c.unread=0;renderList();renderConv();$('#v-inbox').classList.add('chatopen')}
+function push(m){cur.msgs.push(m);renderConv();renderList()}
+function botReply(c,text){
+  const t=text.toLowerCase();setTimeout(()=>{
+    if(cur!==c)return
+    let r
+    if(/price|cost|fee|charge|how much/.test(t))r=`Our ${c.service} fee depends on the district and documents needed. I’ll share the exact quote with a payment link in a minute 👍`
+    else if(/time|long|when|days/.test(t))r='Most certified documents are ready in 2–3 working days. You’ll get them here on WhatsApp as a PDF.'
+    else if(/survey|plot|land|owner/.test(t))r='Thanks! Please share the survey number, village and mandal, and we’ll start the search right away.'
+    else if(/human|call|person|agent|talk/.test(t)){r='Connecting you to our team now 🙋 Someone will reply shortly.';c.bot=false;c.assigned='Ramesh (Documents)'}
+    else r='Got it 👍 Our team will check and update you here shortly. Anything else about this property?'
+    push(L.bot(r,now()))
+  },900)
+}
+function sendAgent(text){if(!text.trim())return;push(L.agent(esc(text),now()))}
+
+// customer reply simulation (so the demo feels live)
+function customerSays(c,text,delay=1600){setTimeout(()=>{c.msgs.push(L.in(text,now()));if(cur!==c)c.unread++;if(cur===c)renderConv();renderList();if(c.bot)botReply(c,text)},delay)}
+
+$('#chats').onclick=e=>{const b=e.target.closest('.chat');if(b)openChat(chats[b.dataset.i])}
+$('#back').onclick=()=>$('#v-inbox').classList.remove('chatopen')
+$('#filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;[...$('#filters').children].forEach(x=>x.classList.toggle('on',x===b));renderList()}
+$('#q').oninput=e=>{query=e.target.value.toLowerCase();renderList()}
+$('#send').onclick=()=>{sendAgent($('#txt').value);$('#txt').value=''}
+$('#txt').onkeydown=e=>{if(e.key==='Enter'){sendAgent(e.target.value);e.target.value=''}}
+$('#handover').onclick=()=>{cur.bot=!cur.bot;if(!cur.bot)cur.assigned=cur.assigned||'Ramesh (Documents)';push(L.sys(cur.bot?'🤖 Bot is handling this chat again':'👩‍💼 '+cur.assigned+' took over from the bot'))}
+$('#quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.textContent
+  if(x==='Send payment link'){push(L.agent(`Here’s your payment link for <b>${cur.service}</b> (Request ${cur.rid}).<div class="btn">💳 Pay ₹1,499</div>`,now()));customerSays(cur,'Paid ✅',2200);setTimeout(()=>{push(L.tpl('payment_received',cur,now()));cur.status='Paid · In progress';renderSide();renderBoard()},3600)}
+  else if(x==='Ask for survey no.')push(L.agent('Please share the survey number, village and mandal of the property 🙏',now()))
+  else if(x==='Documents ready'){push(L.tpl('documents_ready',cur,now()));cur.status='Delivered';renderSide();renderBoard();customerSays(cur,'Received, thank you! 🙏')}
+  else if(x==='Hand over to team')$('#handover').click()
+  else if(x==='Ask for review')push(L.agent('Glad we could help! Could you rate us on Google? It takes 10 seconds ⭐<div class="btn">⭐ Rate JaaGa</div>',now()))
+  else if(x==='Offer title check')push(L.tpl('title_check_offer',cur,now()))
+  else push(L.agent(x,now()))}
+$('#opentpl').onclick=()=>{
+  $('#mtitle').textContent='Send a template to '+cur.first
+  $('#mbody').innerHTML='<p style="color:var(--mut);font-size:13px">Approved templates can be sent anytime, even after the 24-hour window.</p>'+Object.entries(TPL).map(([k,v])=>`<button class="opt" data-k="${k}"><code style="font-weight:700">${k}</code> <span class="pill ${v.c}" style="margin-left:6px">${v.cat}</span><p>${v.raw}</p></button>`).join('')
+  $('#modal').classList.add('on')}
+$('#mbody').onclick=e=>{const b=e.target.closest('.opt');if(!b||!b.dataset.k)return;push(L.tpl(b.dataset.k,cur,now()));$('#modal').classList.remove('on')}
+$('#mclose').onclick=()=>$('#modal').classList.remove('on')
+$('#modal').onclick=e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('on')}
+
+// simulate a new lead from the website
+const NEWLEADS=[
+  {name:'Pooja Sharma',service:'Encumbrance Certificate',survey:'77/B',village:'Kokapet',district:'Ranga Reddy',tag:['Encumbrance cert','g']},
+  {name:'Venkat Raju',service:'Title verification',survey:'512',village:'Tellapur',district:'Sangareddy',tag:['Title verification','p']},
+  {name:'Sneha Patel',service:'Locate property by owner name',survey:'—',village:'Medchal',district:'Medchal',tag:['Land records','b']},
+  {name:'Rajesh Yadav',service:'Electricity bill name change',survey:'—',village:'Uppal',district:'Hyderabad',tag:['Bill name change','o']},
+]
+let ni=0
+$('#sim').onclick=()=>{
+  const d=NEWLEADS[ni++%NEWLEADS.length]
+  const c=mk({...d,name:d.name+(ni>NEWLEADS.length?' '+ni:''),src:'Website form',unread:1})
+  c.first=d.name.split(' ')[0]
+  c.msgs=[L.sys(`🌐 New lead from jaaga.ai · ${d.service}${d.survey!=='—'?' · Survey no. '+d.survey:''} · ${d.village}`),L.bot(`Hi ${c.first} 👋 Thanks for contacting <b>JaaGa</b>! We got your request for <b>${d.service}</b>. Our team will confirm the details here in a few minutes.`,now(),['📝 Share details'])]
+  chats.unshift(c);c.isNew=true
+  renderList();renderBoard()
+  toast(`<b>New lead</b> ${esc(c.name)} · ${d.service}<br><span style="opacity:.75;font-size:12.5px">Auto-reply sent on WhatsApp in 2 seconds</span>`)
+  customerSays(c,d.survey!=='—'?`Survey no. ${d.survey}, ${d.village}. How much will it cost?`:`Hi, I need help with ${d.service.toLowerCase()} in ${d.village}`,4000)
+}
+
+// leads board
+function renderBoard(){
+  const all=chats.length
+  $('#stats').innerHTML=[['New leads this week',70+all,'+18% vs last week','#2563eb'],['Replied in under 1 min','98%','Auto-reply on WhatsApp','#16a34a'],['Paid requests',29+chats.filter(c=>c.status.startsWith('Paid')).length,'41% of leads','#16a34a'],['From website form',40+chats.filter(c=>c.src==='Website form').length,'58% of leads','#ea580c'],['Documents delivered',26+chats.filter(c=>c.status==='Delivered').length,'PDF via WhatsApp','#7c3aed']].map(([l,v,s,c])=>`<div class="stat"><div class="l">${l}</div><div class="v">${v}</div><div class="s" style="color:${c}">${s}</div></div>`).join('')
+  const col={'New':'#2563eb','Contacted':'#ea580c','Paid · In progress':'#16a34a','Delivered':'#7c3aed'}
+  $('#board').innerHTML=STAT.map(s=>{const items=chats.filter(c=>c.status===s);return `<div class="colm" data-s="${s}"><h3><i style="background:${col[s]}"></i>${s}<span>${items.length}</span></h3>${items.map(c=>`<button class="card ${c.isNew?'new':''}" draggable="true" data-i="${chats.indexOf(c)}"><div style="display:flex;align-items:center;gap:8px"><div class="av" style="background:${COLORS[chats.indexOf(c)%8]};width:28px;height:28px;font-size:11px">${ini(c.name)}</div><b>${esc(c.name)}</b></div><div class="w">${esc(c.service)} · ${esc(c.village)}</div><div class="f"><span class="pill ${c.src==='Website form'||c.src==='WhatsApp'?'g':c.src.includes('ad')?'b':'n'}">${c.src==='Website form'?'🌐 ':c.src==='WhatsApp'?'💬 ':c.src.includes('ad')?'📣 ':''}${c.src}</span><span>${c.rid}</span></div></button>`).join('')}</div>`}).join('')
+  chats.forEach(c=>c.isNew=false)
+}
+let drag=null
+$('#board').addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(c)drag=chats[c.dataset.i]})
+$('#board').addEventListener('dragover',e=>{const col=e.target.closest('.colm');if(col){e.preventDefault();document.querySelectorAll('.colm').forEach(x=>x.classList.toggle('drop',x===col))}})
+$('#board').addEventListener('drop',e=>{const col=e.target.closest('.colm');document.querySelectorAll('.colm').forEach(x=>x.classList.remove('drop'));if(col&&drag){drag.status=col.dataset.s;toast(`<b>✓</b> ${esc(drag.name)} moved to <b>${drag.status}</b>`);renderBoard();if(drag===cur)renderSide()}drag=null})
+$('#board').addEventListener('click',e=>{const c=e.target.closest('.card');if(c){show('inbox');openChat(chats[c.dataset.i])}})
+
+// templates & broadcasts
+$('#tgrid').innerHTML=Object.entries(TPL).map(([k,v])=>`<div class="tcard"><div style="display:flex;align-items:center;gap:8px"><code>${k}</code><span class="pill g" style="margin-left:auto">✓ Approved</span></div><div style="display:flex;gap:6px;margin-top:8px"><span class="pill ${v.c}">${v.cat}</span><span class="pill n">English</span><span class="pill n">Telugu</span></div><div class="prev"><div>${v.raw}${v.btns.map(b=>`<div class="btn">${b}</div>`).join('')}</div></div><div class="tfoot"><span>Sent: <b style="color:#1f2933">${v.sent.toLocaleString('en-IN')}</b></span><span>Read rate: <b style="color:#16a34a">${v.read}%</b></span></div></div>`).join('')
+const BC=[['Title check before you buy','Leads · not converted',1850,'78%',['g','Sent']],['EC for property sellers','Past customers',2430,'74%',['g','Sent']],['Bulk legal opinion for builders','Builders & agents',120,'—',['o','Scheduled · Mon 10 AM']],['Electricity bill name change','New flat owners',640,'81%',['g','Sent']]]
+function renderBC(){
+  $('#bcstats').innerHTML=[['Sent to','1,850'],['Delivered','1,812 · 98%'],['Read','1,421 · 78%'],['Requested a check','96']].map(([l,v],i)=>`<div class="stat" style="${i===3?'background:#e9f9ef':''}"><div class="l">${l}</div><div class="v" style="font-size:22px;${i===3?'color:#15803d':''}">${v}</div></div>`).join('')
+  $('#bcrows').innerHTML=BC.map(([a,b,c,d,[k,s]])=>`<tr><td><b>${a}</b></td><td style="color:#4b5563">${b}</td><td>${typeof c==='number'?c.toLocaleString('en-IN'):c}</td><td>${d}</td><td><span class="pill ${k}">${s}</span></td></tr>`).join('')
+}
+$('#newbc').onclick=()=>{
+  $('#mtitle').textContent='New broadcast'
+  $('#mbody').innerHTML='<p style="color:var(--mut);font-size:13px">Pick a template and an audience.</p>'+[['title_check_offer','Leads · not converted · 1,850'],['documents_ready','Customers with pending downloads · 64'],['login_otp','Test send · 1']].map(([k,a])=>`<button class="opt" data-bc="${k}" data-a="${a}"><code style="font-weight:700">${k}</code><p>Audience: ${a}</p></button>`).join('')
+  $('#modal').classList.add('on')}
+$('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-bc]');if(!b)return;const n=parseInt(b.dataset.a.split('·').pop().replace(/,/g,''))||1;BC.unshift([b.dataset.bc.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()),b.dataset.a.split('·')[0].trim(),n,'—',['o','Sending…']]);renderBC();$('#modal').classList.remove('on');toast(`<b>Broadcast started</b> · sending to ${n.toLocaleString('en-IN')} customers`);setTimeout(()=>{BC[0][3]='0%';BC[0][4]=['g','Sent'];renderBC()},2500)})
+
+// navigation
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('.rail button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));$('#crumb').textContent={inbox:'Team inbox',leads:'Leads',templates:'Templates',broadcasts:'Broadcasts'}[v]}
+document.querySelector('.rail').onclick=e=>{const b=e.target.closest('button[data-view]');if(b)show(b.dataset.view)}
+let tt;function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+
+renderList();renderConv();renderBoard();renderBC()
+if(innerWidth<=760)$('#v-inbox').classList.remove('chatopen')
+</script>
+</body>
+</html>
