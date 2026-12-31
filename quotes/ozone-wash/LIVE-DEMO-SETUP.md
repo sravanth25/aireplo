@@ -4,16 +4,21 @@ Demo page: https://aireplo.si/demo/ozonewash
 
 The demo works without any setup: bookings, the admin inbox, leads, templates and broadcasts all run in the browser with sample data.
 
-The **⚡ Live test** tab, and the "Live demo" checkbox on the booking form, send **real WhatsApp messages**. For those, do the 3 steps below once.
+Once connected, the demo sends **real WhatsApp messages from your Aireplo demo number**:
+- every booking on the demo website sends the **booking confirmation** to the number typed in the form;
+- the admin buttons **Crew on the way** and **Certificate ready** send those messages to the same customer;
+- the **⚡ Live test** tab sends any template by hand.
+
+All of these go through the same booking events that Ozone Wash's app will use (see `WEBHOOK-DOCS.md`). Do the 3 steps below once.
 
 ---
 
 ## Step 1: Meta, the sending number
 
-1. Go to developers.facebook.com → your app → **WhatsApp → API Setup**.
-2. Copy the **Phone number ID** of the "From" number.
-   - The free **test number** is the fastest choice. It can only send to up to 5 numbers you add under **To**.
-   - Add the client's number there before the meeting. They get a code on WhatsApp, and you type it in.
+1. Go to developers.facebook.com → your Aireplo app → **WhatsApp → API Setup**.
+2. In **From**, pick your **Aireplo demo number** and copy its **Phone number ID**.
+   - **A real number** you added and registered can send to any WhatsApp number. Its display name must be approved by Meta.
+   - **Meta's free test number** can only send to up to 5 numbers you add under **To**. Add the client's number there before the meeting: they get a code on WhatsApp, and you type it in.
 3. Get an access token:
    - **Temporary token** (API Setup page): lasts 24 hours. Fine for one meeting.
    - **Permanent token** (better): Business Settings → System users → Generate token, with `whatsapp_business_messaging` and `whatsapp_business_management` permissions.
@@ -73,6 +78,8 @@ Hi {{1}}, it has been 3 months since your last tank clean. Book this week and ge
 
 **Approval:** utility templates are usually approved within minutes, marketing templates can take longer.
 
+**About the brand name:** these templates say "Ozone Wash" but are sent from your Aireplo number. Meta usually accepts this. If a template is rejected for mentioning another business, remove "Ozone Wash" from the text (e.g. "your booking is confirmed ✅") and resubmit. The demo still works, because only the variables are sent from the page.
+
 **Backup:** Meta's `hello_world` template is pre-approved on every account. The Live test tab has a button for it.
 
 ## Step 3: Cloudflare settings
@@ -85,6 +92,7 @@ Go to Cloudflare → Workers & Pages → **aireplo** → Settings → **Variable
 | `WHATSAPP_PHONE_NUMBER_ID` | the Phone number ID from step 1 |
 | `DEMO_PIN` | any PIN you choose, e.g. 4 to 6 digits |
 | `WHATSAPP_WABA_ID` | optional: the WhatsApp Business Account ID |
+| `BOOKING_WEBHOOK_KEY` | optional for the demo: a long random key (30+ characters) for `/api/booking-webhook`, to test the app integration with curl. Each client later gets their own key |
 
 Then **Deployments → latest → Retry deployment**, so the new settings are used.
 
@@ -94,16 +102,19 @@ Never paste these values into a chat.
 
 ## Running the demo with the client
 
+**Before the meeting (once per browser):**
 1. Open https://aireplo.si/demo/ozonewash → **⚡ Live test**.
-2. Enter the client's WhatsApp number and your PIN → **Connect**. A green "Connected" message appears.
-3. Go to the **🌐 Booking website** tab:
-   - fill in the form with the client's name and number;
-   - tick **Live demo**;
-   - press **Confirm booking**.
-4. The client's phone gets the real booking confirmation. Press **See it in the admin dashboard** to show the booking, the auto-reply and the template in the inbox.
-5. Back in **⚡ Live test**:
-   - press **Run full flow**: booking confirmed → crew on the way → certificate ready, 5 seconds apart;
-   - then send the **marketing** message.
+2. Enter your PIN → **Connect**. A green "Connected" message appears. The browser remembers it, so you only do this once.
+
+**In the meeting:**
+1. **🌐 Booking website** tab: the "Live WhatsApp" box is already ticked. Fill in the client's name and **their WhatsApp number** → **Confirm booking**.
+2. Within seconds the client's phone gets the **booking confirmation**. A "🔔 New booking" alert pops up in the dashboard.
+3. Press **See it in the admin dashboard**. The inbox shows the booking, the auto-reply, the template and "📲 Real WhatsApp sent".
+4. Press **Crew on the way**. The client gets the crew message, with an arrival time 30 minutes from now.
+5. Press **Certificate ready**. The client gets the certificate message, and the booking moves to Completed.
+6. Optional: in **⚡ Live test**, send the **marketing** reminder.
+
+Say clearly that in their real setup the same messages are triggered by **their own app** (through the webhook) and come from **the Ozone Wash number**.
 
 ## If something fails
 
