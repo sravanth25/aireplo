@@ -183,7 +183,7 @@ td{padding:12px 16px;border-top:1px solid #f0f2f4}
 .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
 .opt:hover{border-color:var(--g);background:#f7fdf9}
 .opt p{font-size:13px;color:#4b5563;margin-top:5px}
-.toast{position:fixed;right:18px;bottom:18px;background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;transform:translateY(140%);transition:transform .3s;z-index:60;max-width:360px}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:block;line-height:1.45;transform:translateY(140%);transition:transform .3s;z-index:60;max-width:360px}
 .toast.on{transform:none}
 .toast b{color:#4ade80}
 @media (max-width:1100px){.side{display:none}.stats{grid-template-columns:repeat(2,1fr)}.board{grid-template-columns:repeat(4,240px);overflow-x:auto}}
@@ -261,7 +261,7 @@ td{padding:12px 16px;border-top:1px solid #f0f2f4}
 
     <section class="view" id="v-inbox">
       <div class="list">
-        <div class="list-head"><div><div class="h" style="font-size:19px">Chats</div><div style="color:var(--mut);font-size:12.5px"><span id="cnt"></span> chats · <b id="unr" style="color:#1f2933"></b> unread</div></div></div>
+        <div class="list-head"><div><div class="h" style="font-size:19px">Chats</div><div style="color:var(--mut);font-size:12.5px"><span id="cnt"></span> chats · <b id="unr" style="color:#1f2933"></b> unread</div></div><span id="liveBadge" class="pill n" style="font-size:11px">Sample data</span></div>
         <div class="filters" id="filters"><button class="on" data-f="all">All</button><button data-f="unread">Unread</button><button data-f="bot">Bot</button><button data-f="human">Team</button></div>
         <div class="chats" id="chats"></div>
       </div>
@@ -398,7 +398,7 @@ function renderList(){
 }
 function bubble(m){
   if(m.k==='sys')return `<div class="sys">${m.text}</div>`
-  const lbl=m.lbl==='bot'?'<div class="lbl bot">🤖 AUTO-REPLY</div>':m.lbl==='tpl'?`<div class="lbl tpl">📋 TEMPLATE · ${TPL[m.name].cat.toUpperCase()} · ${m.name}</div>`:m.lbl==='agent'?'<div class="lbl agent">👩‍💼 TEAM</div>':''
+  const lbl=m.lbl==='bot'?'<div class="lbl bot">🤖 AUTO-REPLY</div>':m.lbl==='tpl'?`<div class="lbl tpl">📋 TEMPLATE · ${(TPL[m.name]?TPL[m.name].cat:'Template').toUpperCase()} · ${m.name}</div>`:m.lbl==='agent'?'<div class="lbl agent">👩‍💼 TEAM</div>':''
   return `<div class="bub ${m.k}">${lbl}${m.k==='in'?esc(m.text):m.text}${(m.btns||[]).map(b=>`<div class="btn">${b}</div>`).join('')}<div class="t">${m.t||''}${m.k==='out'?' ✓✓':''}</div></div>`
 }
 function renderConv(){
@@ -438,10 +438,10 @@ function botReply(c,text){
     push(L.bot(r,now()))
   },900)
 }
-function sendAgent(text){if(!text.trim())return;push(L.agent(esc(text),now()))}
+function sendAgent(text){if(!text.trim())return;if(isLive(cur)){realSend(cur,text);return}push(L.agent(esc(text),now()))}
 
 // customer reply simulation (so the demo feels live)
-function customerSays(c,text,delay=1600){setTimeout(()=>{c.msgs.push(L.in(text,now()));if(cur!==c)c.unread++;if(cur===c)renderConv();renderList();if(c.bot)botReply(c,text)},delay)}
+function customerSays(c,text,delay=1600){if(isLive(c))return;setTimeout(()=>{c.msgs.push(L.in(text,now()));if(cur!==c)c.unread++;if(cur===c)renderConv();renderList();if(c.bot)botReply(c,text)},delay)}
 
 $('#chats').onclick=e=>{const b=e.target.closest('.chat');if(b)openChat(chats[b.dataset.i])}
 $('#back').onclick=()=>$('#v-inbox').classList.remove('chatopen')
@@ -449,8 +449,10 @@ $('#filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;filter
 $('#q').oninput=e=>{query=e.target.value.toLowerCase();renderList()}
 $('#send').onclick=()=>{sendAgent($('#txt').value);$('#txt').value=''}
 $('#txt').onkeydown=e=>{if(e.key==='Enter'){sendAgent(e.target.value);e.target.value=''}}
-$('#handover').onclick=()=>{cur.bot=!cur.bot;if(!cur.bot)cur.assigned=cur.assigned||'Ravi (Crew lead)';push(L.sys(cur.bot?'🤖 Bot is handling this chat again':'👩‍💼 '+cur.assigned+' took over from the bot'))}
+$('#handover').onclick=()=>{cur.bot=!cur.bot;if(isLive(cur))realBot(cur,!cur.bot);if(!cur.bot)cur.assigned=cur.assigned||'Ravi (Crew lead)';push(L.sys(cur.bot?'🤖 Bot is handling this chat again':'👩‍💼 '+cur.assigned+' took over from the bot'))}
+const QTEXT={'Send price list':'Ozone Wash tank cleaning (one tank, GST extra):\nUp to 10,000 L: ₹3,500\n10,001–20,000 L: ₹6,500\n20,001–30,000 L: ₹8,000\nTwo or more tanks: 10% off every tank.','Ask for review':'Glad we could help! Could you rate us on Google? It takes 10 seconds ⭐','Offer AMC plan':'Keep your tank clean all year 💧 With an AMC you pay ₹2,800 per visit on the monthly plan (20% below one-time). Quarterly saves 15%.','Thank you 🙏':'Thank you for choosing Ozone Wash 🙏'}
 $('#quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.textContent
+  if(isLive(cur)&&QTEXT[x]){realSend(cur,QTEXT[x]);return}
   if(x==='Confirm booking'){if(/Not booked|Site/.test(cur.slot))cur.slot='Today · 4 – 6 PM';push(L.tpl('booking_confirmation',cur,now()));cur.status='Booked';renderSide();renderBoard();if(cur.phone&&liveReady())liveEvent('booking.created',cur)}
   else if(x==='Crew on the way'){cur.eta=new Date(Date.now()+30*60e3).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}).toUpperCase();push(L.tpl('crew_on_the_way',cur,now()));if(cur.phone&&liveReady())liveEvent('crew.dispatched',cur,{eta:cur.eta});customerSays(cur,'Okay, I’m at home 👍',2000)}
   else if(x==='Certificate ready'){push(L.tpl('certificate_ready',cur,now()));if(cur.phone&&liveReady())liveEvent('clean.completed',cur);cur.status='Completed';cur.tag=['Completed','n'];renderSide();renderBoard();customerSays(cur,'Got the certificate, water looks so clear now! 🙏')}
@@ -476,13 +478,14 @@ const NEWLEADS=[
 ]
 const fmtDate=v=>{const d=v?new Date(v+'T00:00'):new Date(Date.now()+864e5);return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}
 function newBooking(d,fromSite){
+  const wantLive=!!(fromSite&&d.phone&&$('#bLive')&&$('#bLive').checked&&liveReady())
   const car=d.service.includes('car')
-  const c=mk({name:d.name,service:d.service,tank:d.size,area:d.area,slot:fmtDate(d.date)+' · '+d.slot,src:'Website form',tag:car?['Car wash','b']:['Tank clean','g'],unread:1,status:'New',phone:d.phone})
+  const c=mk({name:d.name,service:d.service,tank:d.size,area:d.area,slot:fmtDate(d.date)+' · '+d.slot,src:'Website form',tag:car?['Car wash','b']:['Tank clean','g'],unread:1,status:'New',phone:wantLive?d.phone:'',fromBooking:true})
   c.first=d.name.split(' ')[0]
   c.msgs=[L.sys(`🌐 New booking from ozonewash.in · ${d.service} · ${d.size} · ${d.area}${d.addons?' · + '+d.addons:''} · est. ${d.price}`)]
   chats.unshift(c);c.isNew=true;renderList();renderBoard()
   toast(`<b>🔔 New booking</b> ${esc(c.name)} · ${esc(d.service)}<br><span style="opacity:.75;font-size:12.5px">${esc(d.area)} · ${esc(c.slot)} · WhatsApp confirmation going out…</span>`)
-  setTimeout(()=>{c.msgs.push(L.bot(`Hi ${esc(c.first)} 👋 Thanks for booking with <b>Ozone Wash</b>! Confirming your slot now.`,now()));renderList();if(cur===c)renderConv()},1200)
+  if(!isLive(c))setTimeout(()=>{c.msgs.push(L.bot(`Hi ${esc(c.first)} 👋 Thanks for booking with <b>Ozone Wash</b>! Confirming your slot now.`,now()));renderList();if(cur===c)renderConv()},1200)
   setTimeout(()=>{c.msgs.push(L.tpl('booking_confirmation',c,now()));c.status='Booked';renderList();renderBoard();if(cur===c){renderConv()}},2400)
   customerSays(c,car?'Do you need water and power from my side?':'Do I need to empty the tank before you come?',6000)
   return c
@@ -604,7 +607,60 @@ $('#lvFlow').onclick=async()=>{const b=$('#lvFlow');b.disabled=true
   for(const [i,k] of ['booking_confirmation','crew_on_the_way','certificate_ready'].entries()){if(i)await new Promise(r=>setTimeout(r,5000));if(!await lvSend(k))break}
   b.disabled=false}
 
-renderList();renderConv();renderBoard();renderBC();liveReady()
+// ---------- real WhatsApp conversation (read from the database every 3 seconds) ----------
+const normP=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===11&&d[0]==='0')d=d.slice(1);if(d.length===10)d='91'+d;return d}
+const tm=iso=>new Date(iso).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}).toUpperCase()
+const pageStart=Date.now()
+function isLive(c){return !!(c&&c.phone&&localStorage.getItem('lvPin')&&localStorage.getItem('lvOk'))}
+function realChatFor(phone,name){
+  let c=chats.find(x=>x.phone&&normP(x.phone)===phone)
+  if(!c){c=mk({name:name||('+'+phone),service:'WhatsApp enquiry',tank:'-',area:'-',slot:'-',src:'WhatsApp',tag:['WhatsApp','g'],status:'New',phone});c.first=c.name.split(' ')[0];c.msgs=[L.sys('💬 Real WhatsApp chat with +'+phone)];chats.unshift(c);renderBoard()}
+  return c}
+let polling=false,realOk=null
+function setBadge(ok,msg){const b=$('#liveBadge');if(!b)return;b.className='pill '+(ok?'g':ok===false?'o':'n');b.textContent=ok?'● Live WhatsApp':ok===false?'Live inbox off':'Sample data';b.title=msg||''}
+async function pollReal(){
+  if(polling||!(localStorage.getItem('lvPin')&&localStorage.getItem('lvOk'))){if(!localStorage.getItem('lvOk'))setBadge(null);return}
+  const phones=[...new Set([...chats.filter(c=>c.phone).map(c=>normP(c.phone)),normP($('#lvTo').value)].filter(p=>p.length>=11))]
+  setBadge(realOk===false?false:true)
+  if(!phones.length)return
+  polling=true
+  try{
+    const r=await fetch('/api/demo-inbox?pin='+encodeURIComponent(localStorage.getItem('lvPin'))+'&phones='+phones.join(','),{cache:'no-store'})
+    const d=await r.json().catch(()=>({ok:false}))
+    if(!d.ok){realOk=false;setBadge(false,d.error);return}
+    realOk=true;setBadge(true)
+    for(const ch of d.chats){
+      const c=realChatFor(ch.phone,ch.name);c.real=true;c.canReply=ch.canReply;c.bot=!ch.botPaused;c.realIds=c.realIds||new Set()
+      let changed=false
+      for(const m of ch.messages){
+        if(c.realIds.has(m.id))continue
+        c.realIds.add(m.id)
+        const t=tm(m.at),fresh=new Date(m.at).getTime()>pageStart-5000
+        if(m.body.startsWith('📋 ')){
+          if(c.fromBooking)continue // the demo already shows the templates it sent
+          const nl=m.body.indexOf('\n'),name=m.body.slice(2,nl>0?nl:undefined).trim(),text=nl>0?m.body.slice(nl+1):''
+          c.msgs.push({k:'out',lbl:'tpl',name,text:esc(text).replace(/\n/g,'<br>'),t});changed=true;continue}
+        if(m.sender==='customer'){
+          c.msgs.push(L.in(m.body,t));changed=true
+          if(fresh){if(cur!==c)c.unread++;toast(`<b>💬 ${esc(c.name)}</b> replied on WhatsApp<br><span style="opacity:.8">“${esc(m.body.slice(0,80))}”</span>`)}
+        }else if(m.sender==='ai'){c.msgs.push(L.bot(esc(m.body).replace(/\n/g,'<br>'),t));changed=true}
+        else{c.msgs.push(L.agent(esc(m.body).replace(/\n/g,'<br>'),t));changed=true}
+      }
+      if(changed){renderList();if(cur===c)renderConv()}
+    }
+  }catch{}finally{polling=false}
+}
+async function realSend(c,text){
+  try{const r=await fetch('/api/demo-inbox',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:localStorage.getItem('lvPin'),action:'send',phone:normP(c.phone),text})})
+    const d=await r.json().catch(()=>({ok:false,error:'Server error ('+r.status+')'}))
+    if(!d.ok){c.msgs.push(L.sys('⚠️ Not sent: '+esc(d.error)));renderConv();return}
+    c.bot=false;pollReal()
+  }catch{c.msgs.push(L.sys('⚠️ Not sent: could not reach the server.'));renderConv()}
+}
+function realBot(c,paused){fetch('/api/demo-inbox',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:localStorage.getItem('lvPin'),action:'bot',phone:normP(c.phone),paused})}).catch(()=>{})}
+setInterval(pollReal,3000)
+
+renderList();renderConv();renderBoard();renderBC();liveReady();pollReal()
 if(innerWidth<=760)$('#v-inbox').classList.remove('chatopen')
 </script>
 </body>

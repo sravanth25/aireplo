@@ -1,0 +1,81 @@
+// Cloudflare Pages Function: /api/demo-inbox
+// Lets a demo page (aireplo.si/demo/...) show the REAL WhatsApp conversation with the people
+// you're demoing to, and reply to them. Protected by DEMO_PIN.
+//
+// Privacy: it only returns chats for the phone numbers the demo page asks for (numbers typed
+// into that demo), never the full inbox, so other customers of the demo number never appear.
+//
+// GET  ?pin=…&phones=919876543210,91…   → { ok, chats: [{ phone, name, canReply, botPaused, messages }] }
+// POST { pin, action: 'send', phone, text }      → sends a WhatsApp reply (within the 24-hour window)
+// POST { pin, action: 'bot', phone, paused }     → pause / resume the auto-reply for that chat
+
+import { useEnv } from './_env'
+import { json, normalisePhone, type Env } from './_wa'
+
+type Ctx = { request: Request; env: Env }
+
+async function setup(env: Env, pin: string | null) {
+  const raw = env as unknown as Record<string, unknown>
+  if (!env.DEMO_PIN || !env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_NUMBER_ID)
+    return { denied: json({ ok: false, error: 'Live sending is not set up yet.' }, 503) }
+  if (!pin || pin !== env.DEMO_PIN) return { denied: json({ ok: false, error: 'Wrong demo PIN.' }, 401) }
+  if (!raw.DB) return { denied: json({ ok: false, error: 'No database connected: add a D1 binding named DB in Cloudflare, then redeploy.' }, 503) }
+  useEnv(raw)
+  const mod = await import('../../server/store')
+  return { store: mod.store, canReply: mod.canReply }
+}
+
+export async function onRequestGet({ request, env }: Ctx) {
+  const url = new URL(request.url)
+  const s = await setup(env, url.searchParams.get('pin'))
+  if ('denied' in s) return s.denied
+  const phones = [...new Set((url.searchParams.get('phones') ?? '').split(',').map(normalisePhone).filter((p): p is string => !!p))].slice(0, 20)
+  const chats = await Promise.all(
+    phones.map(async (phone) => {
+      const [contact, messages] = await Promise.all([s.store.contact(phone), s.store.messages(phone)])
+      if (!contact) return null
+      return {
+        phone,
+        name: contact.name,
+        canReply: s.canReply(contact),
+        botPaused: contact.botPaused,
+        messages: messages.slice(-30).map((m) => ({ id: m.id, sender: m.sender, body: m.body, at: m.createdAt })),
+      }
+    }),
+  )
+  return json({ ok: true, chats: chats.filter(Boolean) })
+}
+
+export async function onRequestPost({ request, env }: Ctx) {
+  let body: { pin?: string; action?: string; phone?: string; text?: string; paused?: boolean }
+  try {
+    body = await request.json()
+  } catch {
+    return json({ ok: false, error: 'Bad request.' }, 400)
+  }
+  const s = await setup(env, body.pin ?? null)
+  if ('denied' in s) return s.denied
+  const phone = normalisePhone(body.phone)
+  if (!phone) return json({ ok: false, error: 'Missing phone.' }, 400)
+
+  if (body.action === 'bot') {
+    await s.store.setFlags(phone, body.paused ? { botPaused: true } : { botPaused: false, needsHuman: false })
+    return json({ ok: true })
+  }
+
+  if (body.action === 'send') {
+    const text = String(body.text ?? '').trim().slice(0, 4096)
+    if (!text) return json({ ok: false, error: 'Type a message first.' }, 400)
+    const contact = await s.store.contact(phone)
+    if (!s.canReply(contact))
+      return json({ ok: false, code: 'window', error: 'WhatsApp only allows a free-form reply within 24 hours of the customer’s last message. Ask them to reply first, or send a template.' }, 409)
+    const { sendText } = await import('../../server/whatsapp')
+    const sent = await sendText(phone, text)
+    if (!sent.ok) return json({ ok: false, error: 'WhatsApp did not accept the message. Check the access token and number.' }, 502)
+    await s.store.saveOutbound({ phone, sender: 'agent', body: text, waId: sent.id })
+    await s.store.setFlags(phone, { botPaused: true, needsHuman: false }) // a person is handling it now
+    return json({ ok: true })
+  }
+
+  return json({ ok: false, error: 'Unknown action.' }, 400)
+}

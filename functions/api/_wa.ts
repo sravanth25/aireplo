@@ -67,6 +67,32 @@ export async function sendTemplate(env: Env, to: string, name: string, params: s
   return { ok: true, id: data.messages[0].id, to: '+' + to }
 }
 
+// ---------- saving sent templates to the conversation store ----------
+// Readable copies of the templates, so the team inbox (and the demo inbox) shows what the customer got.
+const TEXT: Record<string, (p: string[]) => string> = {
+  booking_confirmation: (p) => `Hi ${p[0]}, your Ozone Wash booking is confirmed ✅\nService: ${p[1]}\nSize: ${p[2]}\nDate and slot: ${p[3]}\nArea: ${p[4]}\nBooking ID: ${p[5]}`,
+  crew_on_the_way: (p) => `Hi ${p[0]}, our Ozone Wash crew is on the way for booking ${p[1]} and will reach you by ${p[2]}.`,
+  certificate_ready: (p) => `Your cleaning for booking ${p[0]} is complete 💧 Your QR-signed hygiene certificate is ready.`,
+  next_clean_reminder: (p) => `Hi ${p[0]}, it has been 3 months since your last tank clean. Book this week and get a free anti-algae treatment.`,
+}
+/** Prefix that marks a saved template message (the demo page already shows these itself). */
+export const TEMPLATE_MARK = '📋 '
+
+/** Save a sent template in the conversation store (D1), if a database is connected. Never throws. */
+export async function logTemplate(env: Env, to: string, name: string, params: string[], waId: string) {
+  try {
+    const raw = env as unknown as Record<string, unknown>
+    if (!raw.DB && !env.DATABASE_URL) return
+    const { useEnv } = await import('./_env')
+    useEnv(raw)
+    const { store } = await import('../../server/store')
+    const text = TEXT[name]?.(params) ?? `${name}: ${params.join(' · ')}`
+    await store.saveOutbound({ phone: to.replace(/\D/g, ''), sender: 'agent', body: `${TEMPLATE_MARK}${name}\n${text}`, waId })
+  } catch (e) {
+    console.error('could not save template message', e)
+  }
+}
+
 // ---------- booking events → templates ----------
 // The same mapping is used by the demo website (/api/demo-send) and by a real booking app (/api/booking-webhook).
 
@@ -107,6 +133,8 @@ export async function sendBookingEvent(env: Env, e: BookingEvent) {
     return !String((e[a] as Record<string, unknown> | undefined)?.[b] ?? '').trim()
   })
   if (missing.length) return { status: 400, body: { ok: false, error: `Missing: ${missing.join(', ')}.` } }
-  const r = await sendTemplate(env, to, def.template, def.params(e))
+  const params = def.params(e)
+  const r = await sendTemplate(env, to, def.template, params)
+  if (r.ok) await logTemplate(env, r.to, def.template, params, r.id)
   return { status: r.ok ? 200 : 502, body: { ...r, event: e.event, template: def.template } }
 }

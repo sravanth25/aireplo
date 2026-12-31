@@ -10,7 +10,7 @@
 // POST { pin, event, customer, booking }            → sends the template for a booking event (same as /api/booking-webhook)
 // GET  ?pin=…                                        → checks the setup and lists template approval status
 
-import { json, isConfigured, normalisePhone, sendTemplate, sendBookingEvent, type Env, type BookingEvent } from './_wa'
+import { json, isConfigured, normalisePhone, sendTemplate, sendBookingEvent, logTemplate, type Env, type BookingEvent } from './_wa'
 
 type Ctx = { request: Request; env: Env }
 
@@ -59,6 +59,7 @@ export async function onRequestPost({ request, env }: Ctx) {
   const lang = /^[a-z]{2}(_[A-Z]{2})?$/.test(body.lang ?? '') ? body.lang : undefined
   const params = (Array.isArray(body.params) ? body.params : []).map((p) => String(p ?? ''))
   const r = await sendTemplate(env, to, template, params, lang)
+  if (r.ok) await logTemplate(env, r.to, template, params, r.id)
   return json(r, r.ok ? 200 : 502)
 }
 
