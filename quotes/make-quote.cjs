@@ -12,24 +12,25 @@ const inr = (n) => '₹' + n.toLocaleString('en-IN')
 
 const q = {
   dir: 'ozone-wash',
-  number: 'AIR-Q-2026-001',
+  number: 'AIR-Q-2026-001 · Rev 1',
+  fileSuffix: '-Rev1',
   date: '31 December 2026',
-  validUntil: '15 January 2027',
+  validUntil: '31 January 2027',
   client: { name: 'Ozone Wash', line: 'Ozone-based water tank cleaning & car wash, Hyderabad', site: 'ozonewash.in', phone: '+91 81796 95959' },
   listPrice: 15000,
   price: 10000,
   scope: [
     ['Meta Business & developer account setup', 'Meta Business portfolio, business verification support, and your own Meta developer app for WhatsApp, registered to Ozone Wash.'],
     ['WhatsApp Business API setup', 'Official WhatsApp Cloud API on your business number, display name “Ozone Wash” submitted for approval, and business profile set up (logo, address, website, hours).'],
-    ['Message templates: utility, marketing & authentication', 'Written, submitted and approved by Meta (5 templates): booking confirmation, crew-on-the-way update and hygiene-certificate-ready message (utility); next-clean reminder or offer broadcast (marketing); OTP login code (authentication).'],
-    ['Integration of everything', 'Your website’s “Book your clean” form and the WhatsApp button connected, so every enquiry lands in one place and gets an instant WhatsApp confirmation.'],
+    ['Message templates: utility & marketing', 'Written, submitted and approved by Meta (5 templates): booking confirmation, crew-on-the-way, hygiene-certificate-ready and AMC visit due / renewal reminder (utility); next-clean reminder or offer broadcast (marketing). No OTP template: your app’s login uses Firebase.'],
+    ['Integration of everything', 'Website “Book your clean” form and WhatsApp button connected. Plus a secure webhook for your booking app: when the app records a booking, crew dispatch or completed clean, the matching template goes out automatically. We give your developer the URL and docs.'],
     ['Lead-capture dashboard', 'Branded dashboard with every lead from the website and WhatsApp: name, number, service (tank / car wash), area and status (new, booked, done), plus a shared team inbox to reply from.'],
-    ['Broadcasts, training & support', 'Send approved offers and reminders to your customer list with delivery and read reports. Team training call and 30 days of support after go-live.'],
+    ['Broadcasts, training & support', 'Send approved offers and reminders to your customer list with delivery and read reports. Team training, 30 days of support, and hosting of the dashboard, inbox and automations free for 12 months after go-live.'],
   ],
-  deliverables: ['WhatsApp Business API live on your number', 'Your own Meta app & business portfolio (you own both)', '5 Meta-approved templates', 'Website form + WhatsApp leads in one dashboard', 'Team login to the dashboard and inbox'],
-  timeline: [['Day 1–2', 'Kick-off call, documents and Facebook access'], ['Day 3–5', 'Meta Business, developer app and number connection'], ['Day 5–8', 'Templates approved; dashboard and website form connected'], ['Day 8–10', 'Testing, team training and go-live']],
-  needFromClient: ['Facebook account with admin access to the Ozone Wash page', 'Business document for Meta verification (GST, Udyam, trade licence or shop establishment)', 'The phone number to use. Your current number can stay on the WhatsApp Business app using Meta’s coexistence option, or use a new number', 'Logo and the website admin access (or your developer’s contact) for connecting the form'],
-  addons: [['AI agent that replies 24/7 in Telugu, Hindi & English (prices, slots, FAQs)', '₹4,999 one-time'], ['Extra chatbot flow (e.g. tank-size price calculator)', '₹499 each'], ['5 more message templates', '₹499 per pack'], ['Care plan: hosting, Meta API updates & support', '₹999 / month']],
+  deliverables: ['WhatsApp Business API live on your number', 'Your own Meta app & business portfolio (you own both)', '5 Meta-approved templates', 'Website form + WhatsApp leads in one dashboard', 'App webhook: booking, crew and certificate messages sent automatically', 'Team login to the dashboard and inbox'],
+  timeline: [['Day 1–2', 'Kick-off on 8 January, documents and Meta partner access'], ['Day 3–5', 'Meta Business, developer app and number connection'], ['Day 5–8', 'Templates approved; dashboard and website form connected'], ['Day 8–10', 'Testing, team training and go-live']],
+  needFromClient: ['Your Meta Business portfolio (company email) with Aireplo added as a partner, and our developer account added to your Meta app', 'Business document for Meta verification (GST, Udyam, trade licence or shop establishment)', 'The phone number to use. Your current number can stay on the WhatsApp Business app using Meta’s coexistence option, or use a new number', 'Logo, website admin access, and your app developer’s contact for the webhook'],
+  addons: [['AI agent that replies 24/7 in Telugu, Hindi & English (prices, slots, FAQs)', '₹4,999 one-time'], ['Extra chatbot flow (e.g. tank-size price calculator)', '₹499 each'], ['5 more message templates', '₹499 per pack'], ['Care plan from month 13: hosting, Meta API updates & support', '₹999 / month']],
 }
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><title>Quotation ${q.number} · ${q.client.name}</title><style>
@@ -97,7 +98,7 @@ li:before{content:'';position:absolute;left:0;top:2mm;width:2mm;height:2mm;borde
 
   <div class="row">
     <div class="box"><div class="lbl">Prepared for</div><div class="n">${q.client.name}</div><div class="s">${q.client.line}<br>${q.client.site} · ${q.client.phone}</div></div>
-    <div class="box"><div class="lbl">Project</div><div class="n">WhatsApp Business API & lead dashboard</div><div class="s">Official API setup, templates, integration and lead capture. One-time fee, no monthly subscription.</div></div>
+    <div class="box"><div class="lbl">Project</div><div class="n">WhatsApp Business API & lead dashboard</div><div class="s">Official API setup, templates, integration and lead capture. One-time fee; hosting included free for 12 months.</div></div>
   </div>
 
   <h2>Scope of work</h2>
@@ -142,11 +143,11 @@ li:before{content:'';position:absolute;left:0;top:2mm;width:2mm;height:2mm;borde
   <ul class="terms">
     <li>You own your Meta app, WhatsApp Business account, number, contacts and chats.</li>
     <li>Not included: Meta’s WhatsApp message charges, ad spend, and paid plans of other tools. These are paid by you directly.</li>
-    <li>Template and display-name approvals are decided by Meta; we revise and resubmit at no extra cost.</li>
-    <li>Extra work is quoted separately; support after 30 days is optional (Care plan). Full terms: aireplo.si/terms</li>
+    <li>Meta decides template categories and approvals; we revise and resubmit at no extra cost.</li>
+    <li>Hosting free for 12 months after go-live; then the optional Care plan keeps the dashboard, inbox and automations running. Without it they stop, but your Meta account, number, templates and data stay yours (export on request). Terms: aireplo.si/terms</li>
   </ul>
 
-  <div class="sign"><div>For Aireplo</div><div>Accepted by ${q.client.name} (name, signature, date)</div></div>
+  <div class="sign"><div>For Aireplo</div><div>Accepted by ${q.client.name}: sign &amp; date</div></div>
 
   <div class="foot"><span>Aireplo · Quotation ${q.number}</span><span>Page 2 of 2</span></div>
 </div>
@@ -155,12 +156,12 @@ li:before{content:'';position:absolute;left:0;top:2mm;width:2mm;height:2mm;borde
 ;(async () => {
   const dir = path.join(__dirname, q.dir)
   fs.mkdirSync(dir, { recursive: true })
-  fs.writeFileSync(path.join(dir, 'quotation.html'), html)
+  fs.writeFileSync(path.join(dir, `quotation${q.fileSuffix || ''}.html`), html)
   const b = await chromium.launch()
   const p = await b.newPage()
   await p.setContent(html, { waitUntil: 'networkidle' })
   await p.evaluate(() => document.fonts.ready)
-  await p.pdf({ path: path.join(dir, `Aireplo-Quotation-${q.client.name.replace(/\s+/g, '-')}.pdf`), format: 'A4', printBackground: true, preferCSSPageSize: true })
+  await p.pdf({ path: path.join(dir, `Aireplo-Quotation-${q.client.name.replace(/\s+/g, '-')}${q.fileSuffix || ''}.pdf`), format: 'A4', printBackground: true, preferCSSPageSize: true })
   await p.setViewportSize({ width: 794, height: 1123 })
   await p.screenshot({ path: '/tmp/claude-0/s/871841115122/scratchpad/quote.png', fullPage: true }).catch(() => {})
   await b.close()
