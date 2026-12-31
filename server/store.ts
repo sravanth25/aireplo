@@ -340,6 +340,33 @@ export const store: Store = {
   setFlags: (p, f) => pick().setFlags(p, f),
 }
 
+/** Record what happened to an incoming message (D1 only; for the demo health check). Never throws.
+ *  Long digit runs are removed so phone numbers are never stored here. */
+export async function diag(step: string, detail = '') {
+  const db = d1Binding()
+  if (!db) return
+  try {
+    const clean = detail.replace(/\d{7,}/g, '…').slice(0, 300)
+    await db.prepare("create table if not exists diag (id integer primary key autoincrement, step text, detail text, at text default (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run()
+    await db.prepare('insert into diag (step, detail) values (?, ?)').bind(step, clean).run()
+    await db.prepare('delete from diag where id <= (select max(id) - 30 from diag)').run()
+  } catch {
+    /* diagnostics must never break the bot */
+  }
+}
+
+/** Latest diagnostics, newest first. */
+export async function recentDiag(limit = 8) {
+  const db = d1Binding()
+  if (!db) return []
+  try {
+    const { results } = await db.prepare('select step, detail, at from diag order by id desc limit ?').bind(limit).all()
+    return results
+  } catch {
+    return []
+  }
+}
+
 /** Meta only allows free-form replies within 24 hours of the customer's last message. */
 export function canReply(c: Contact | null) {
   return !!c?.lastInboundAt && Date.now() - new Date(c.lastInboundAt).getTime() < 24 * 60 * 60 * 1000

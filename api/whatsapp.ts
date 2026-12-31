@@ -1,7 +1,7 @@
 import { waitUntil as vercelWaitUntil } from '@vercel/functions'
 import { cleanHistory, getReply } from '../server/agent.js'
 import { extractMessages, isFromMeta, markReadAndTyping, messageText, sendText } from '../server/whatsapp.js'
-import { store, wantsHuman } from '../server/store.js'
+import { diag, store, wantsHuman } from '../server/store.js'
 
 // Webhook for Meta's WhatsApp Cloud API.
 // In Meta Developer → WhatsApp → Configuration set:
@@ -26,23 +26,31 @@ async function handle(from: string, messageId: string, text: string, name?: stri
   // 1. Save the customer's message (the database also ignores repeats)
   const fresh = await store.saveInbound({ phone: from, name, waId: messageId, body: text })
   if (!fresh) return
+  await diag('received', `${text.length} chars`)
 
   // 2. A person has taken over this chat: leave it for the team inbox
   const contact = await store.contact(from)
-  if (contact?.botPaused) return
+  if (contact?.botPaused) {
+    await diag('bot_paused', 'a team member took over this chat, so the bot stays quiet')
+    return
+  }
 
   // 3. AI reply, using the saved conversation as memory
   await markReadAndTyping(messageId)
   const turns = await store.history(from)
   if (name && turns.length === 1) turns[0] = { role: 'user', content: `(Customer name on WhatsApp: ${name})\n${text}` }
   let reply: string
+  let source = 'ai'
   try {
     reply = await getReply(cleanHistory(turns))
   } catch (err) {
     console.error('AI reply failed', err)
+    await diag('ai_error', String((err as Error)?.message ?? err))
     reply = 'Thanks for your message! Our team will reply shortly.'
+    source = 'fallback'
   }
   const sent = await sendText(from, reply)
+  await diag(sent.ok ? `sent_${source}` : 'send_error', sent.ok ? '' : String(sent.error ?? ''))
   await store.saveOutbound({ phone: from, sender: 'ai', body: reply, waId: sent.id })
 
   // 4. Customer asked for a person: flag the chat and pause the AI so the team can answer
