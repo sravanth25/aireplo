@@ -24,9 +24,10 @@ async function graph(path: string, payload: unknown) {
 
 const phoneId = () => process.env.WHATSAPP_PHONE_NUMBER_ID
 
-export function sendText(to: string, body: string) {
+/** `from`: the phone number ID to send from (defaults to WHATSAPP_PHONE_NUMBER_ID). */
+export function sendText(to: string, body: string, from?: string) {
   // WhatsApp text messages are limited to 4096 characters
-  return graph(`${phoneId()}/messages`, {
+  return graph(`${from || phoneId()}/messages`, {
     messaging_product: 'whatsapp',
     to,
     type: 'text',
@@ -35,8 +36,8 @@ export function sendText(to: string, body: string) {
 }
 
 /** Blue ticks + "typing…" indicator while the AI writes its reply. */
-export function markReadAndTyping(messageId: string) {
-  return graph(`${phoneId()}/messages`, {
+export function markReadAndTyping(messageId: string, from?: string) {
+  return graph(`${from || phoneId()}/messages`, {
     messaging_product: 'whatsapp',
     status: 'read',
     message_id: messageId,
@@ -66,11 +67,13 @@ type WebhookBody = {
 }
 
 export function extractMessages(body: unknown) {
-  const out: { msg: IncomingMessage; name?: string }[] = []
+  const out: { msg: IncomingMessage; name?: string; to?: string }[] = []
   for (const entry of (body as WebhookBody)?.entry ?? []) {
     for (const change of entry.changes ?? []) {
       const name = change.value?.contacts?.[0]?.profile?.name
-      for (const msg of change.value?.messages ?? []) out.push({ msg, name })
+      // the business number the customer wrote to: reply from that same number
+      const to = (change.value as { metadata?: { phone_number_id?: string } } | undefined)?.metadata?.phone_number_id
+      for (const msg of change.value?.messages ?? []) out.push({ msg, name, to })
     }
   }
   return out

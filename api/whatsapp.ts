@@ -22,11 +22,11 @@ export function GET(request: Request) {
 // Quick in-instance guard against Meta delivering the same message twice at once
 const seen = new Set<string>()
 
-async function handle(from: string, messageId: string, text: string, name?: string) {
+async function handle(from: string, messageId: string, text: string, name?: string, to?: string) {
   // 1. Save the customer's message (the database also ignores repeats)
   const fresh = await store.saveInbound({ phone: from, name, waId: messageId, body: text })
   if (!fresh) return
-  await diag('received', `${text.length} chars`)
+  await diag('received', `${text.length} chars · ${!to ? 'number unknown' : to === process.env.WHATSAPP_PHONE_NUMBER_ID ? 'to the configured number' : 'to a different number than WHATSAPP_PHONE_NUMBER_ID, replying from that number'}`)
 
   // 2. A person has taken over this chat: leave it for the team inbox
   const contact = await store.contact(from)
@@ -36,7 +36,7 @@ async function handle(from: string, messageId: string, text: string, name?: stri
   }
 
   // 3. AI reply, using the saved conversation as memory
-  await markReadAndTyping(messageId)
+  await markReadAndTyping(messageId, to)
   const turns = await store.history(from)
   if (name && turns.length === 1) turns[0] = { role: 'user', content: `(Customer name on WhatsApp: ${name})\n${text}` }
   let reply: string
@@ -49,7 +49,7 @@ async function handle(from: string, messageId: string, text: string, name?: stri
     reply = 'Thanks for your message! Our team will reply shortly.'
     source = 'fallback'
   }
-  const sent = await sendText(from, reply)
+  const sent = await sendText(from, reply, to)
   await diag(sent.ok ? `sent_${source}` : 'send_error', sent.ok ? '' : String(sent.error ?? ''))
   await store.saveOutbound({ phone: from, sender: 'ai', body: reply, waId: sent.id })
 
@@ -70,12 +70,12 @@ export async function POST(request: Request, opts: { waitUntil?: (p: Promise<unk
   } catch {
     return new Response('ok')
   }
-  for (const { msg, name } of extractMessages(body)) {
+  for (const { msg, name, to } of extractMessages(body)) {
     if (seen.has(msg.id)) continue
     seen.add(msg.id)
     if (seen.size > 5000) seen.clear()
     const text = messageText(msg).trim()
-    if (text) waitUntil(handle(msg.from, msg.id, text, name).catch((e) => console.error('webhook handle failed', e)))
+    if (text) waitUntil(handle(msg.from, msg.id, text, name, to).catch((e) => console.error('webhook handle failed', e)))
   }
   return new Response('ok')
 }
