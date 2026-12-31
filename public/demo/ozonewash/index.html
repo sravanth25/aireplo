@@ -655,7 +655,11 @@ async function pollReal(){
         if(m.sender==='customer'){
           c.msgs.push(L.in(m.body,t));changed=true
           if(fresh){if(cur!==c)c.unread++;toast(`<b>💬 ${esc(c.name)}</b> replied on WhatsApp<br><span style="opacity:.8">“${esc(m.body.slice(0,80))}”</span>`)}
-        }else if(m.sender==='ai'){c.msgs.push(L.bot(esc(m.body).replace(/\n/g,'<br>'),t));changed=true}
+        }else if(m.sender==='ai'){
+          const nd=/^\[NOT DELIVERED: ([^\]]*)\]\n/.exec(m.body)
+          if(nd){c.msgs.push(L.sys('⚠️ Reply not delivered to the phone: '+esc(nd[1])+'. Meta blocked it.'));c.msgs.push(L.bot('<s style="opacity:.6">'+esc(m.body.slice(nd[0].length)).replace(/\n/g,'<br>')+'</s>',t))}
+          else c.msgs.push(L.bot(esc(m.body).replace(/\n/g,'<br>'),t))
+          changed=true}
         else{c.msgs.push(L.agent(esc(m.body).replace(/\n/g,'<br>'),t));changed=true}
       }
       if(changed){renderList();if(cur===c)renderConv()}

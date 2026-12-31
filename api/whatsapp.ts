@@ -19,6 +19,9 @@ export function GET(request: Request) {
   return ok ? new Response(url.searchParams.get('hub.challenge') ?? '', { status: 200 }) : new Response('Forbidden', { status: 403 })
 }
 
+/** Prefix for a bot reply WhatsApp refused to deliver (shown as "not delivered" in the inboxes). */
+export const NOT_DELIVERED = '[NOT DELIVERED: '
+
 // Quick in-instance guard against Meta delivering the same message twice at once
 const seen = new Set<string>()
 
@@ -51,7 +54,10 @@ async function handle(from: string, messageId: string, text: string, name?: stri
   }
   const sent = await sendText(from, reply, to)
   await diag(sent.ok ? `sent_${source}` : 'send_error', sent.ok ? '' : String(sent.error ?? ''))
-  await store.saveOutbound({ phone: from, sender: 'ai', body: reply, waId: sent.id })
+  // Keep the reply in the chat either way, but mark it when WhatsApp refused it, so the inbox never shows it as delivered
+  const code = !sent.ok ? /"code":\s*(\d+)/.exec(String(sent.error ?? ''))?.[1] : undefined
+  const body = sent.ok ? reply : `${NOT_DELIVERED}${code === '131037' ? 'Meta has not approved this number’s display name yet' : `WhatsApp error ${code ?? ''}`.trim()}]\n${reply}`
+  await store.saveOutbound({ phone: from, sender: 'ai', body, waId: sent.id })
 
   // 4. Customer asked for a person: flag the chat and pause the AI so the team can answer
   if (wantsHuman(text)) await store.setFlags(from, { needsHuman: true, botPaused: true })
