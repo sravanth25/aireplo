@@ -44,7 +44,15 @@ export async function onRequestGet({ request, env }: Ctx) {
       const bot = (await store.messages(latest.phone)).filter((m) => m.sender === 'ai').pop()
       if (bot) lastBotReply = bot.body.startsWith('Thanks for your message! Our team will reply shortly') ? 'fallback' : 'ai'
     }
-    return json({ ok: true, db: true, aiKey: !!env.ANTHROPIC_API_KEY, persona: env.AI_PERSONA ?? 'aireplo', lastBotReply, botPaused: latest?.botPaused ?? null, steps, contacts: contacts.length, withInbound: contacts.filter((c) => c.lastInboundAt).length, lastInboundAt: lastIn, now: new Date().toISOString() })
+    // Ask Meta about the sending number (status fields only, never the token)
+    let number: unknown = null
+    if (env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID) {
+      const fields = 'display_phone_number,verified_name,name_status,new_name_status,status,code_verification_status,quality_rating,messaging_limit_tier,platform_type,account_mode,is_official_business_account'
+      const r = await fetch(`https://graph.facebook.com/v23.0/${env.WHATSAPP_PHONE_NUMBER_ID}?fields=${fields}`, { headers: { Authorization: `Bearer ${env.WHATSAPP_TOKEN}` } }).catch(() => null)
+      const j = r ? await r.json().catch(() => null) : null
+      number = j?.error ? { error: String(j.error.message ?? '').slice(0, 200) } : j
+    }
+    return json({ ok: true, db: true, aiKey: !!env.ANTHROPIC_API_KEY, persona: env.AI_PERSONA ?? 'aireplo', lastBotReply, number, botPaused: latest?.botPaused ?? null, steps, contacts: contacts.length, withInbound: contacts.filter((c) => c.lastInboundAt).length, lastInboundAt: lastIn, now: new Date().toISOString() })
   }
   const s = await setup(env, url.searchParams.get('pin'))
   if ('denied' in s) return s.denied
