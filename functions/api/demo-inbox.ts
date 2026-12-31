@@ -36,7 +36,14 @@ export async function onRequestGet({ request, env }: Ctx) {
     const { store } = await import('../../server/store')
     const contacts = await store.contacts()
     const lastIn = contacts.map((c) => c.lastInboundAt).filter(Boolean).sort().pop() ?? null
-    return json({ ok: true, db: true, contacts: contacts.length, withInbound: contacts.filter((c) => c.lastInboundAt).length, lastInboundAt: lastIn, now: new Date().toISOString() })
+    // Was the latest bot reply a real AI answer or the fallback text? (no message text is returned)
+    let lastBotReply: 'ai' | 'fallback' | null = null
+    const latest = contacts.find((c) => c.lastInboundAt)
+    if (latest) {
+      const bot = (await store.messages(latest.phone)).filter((m) => m.sender === 'ai').pop()
+      if (bot) lastBotReply = bot.body.startsWith('Thanks for your message! Our team will reply shortly') ? 'fallback' : 'ai'
+    }
+    return json({ ok: true, db: true, aiKey: !!env.ANTHROPIC_API_KEY, persona: env.AI_PERSONA ?? 'aireplo', lastBotReply, contacts: contacts.length, withInbound: contacts.filter((c) => c.lastInboundAt).length, lastInboundAt: lastIn, now: new Date().toISOString() })
   }
   const s = await setup(env, url.searchParams.get('pin'))
   if ('denied' in s) return s.denied

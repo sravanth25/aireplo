@@ -2,7 +2,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { aiAgentPrice, brand, enterprise, extras, featurePrice, inr, leadEngine, monthlyPlans, partner, plan, priceOf, pricingNote, social } from '../src/brand.js'
 
 // Shared AI "brain" for the website chat and the WhatsApp bot.
-// Needs ANTHROPIC_API_KEY in the environment (set it in Vercel → Project → Settings → Environment Variables).
+// Needs ANTHROPIC_API_KEY in the environment (Cloudflare Pages → Settings → Variables and Secrets, as a Secret).
 
 export const MODEL = process.env.AI_MODEL || 'claude-opus-5-5'
 const client = new Anthropic()
@@ -41,6 +41,26 @@ Contact: WhatsApp ${brand.whatsappDisplay}, phone ${brand.phoneDisplay}, email $
 - If they ask for a human, tell them a team member will reply here shortly.
 - Stay on topic: ${brand.name}, WhatsApp marketing and customer support for businesses. Politely decline unrelated requests.`
 
+// Demo persona for the WhatsApp number when AI_PERSONA=ozonewash (client demo). Facts match /demo/ozonewash.
+const OZONE_SYSTEM = `You are the WhatsApp assistant for Ozone Wash, a water tank and car cleaning service in Hyderabad. This is a live demo of an AI WhatsApp assistant built by ${brand.name}.
+
+# Facts (only use these; never invent prices, slots, areas or guarantees)
+- Services: underground sump cleaning, overhead tank cleaning, Sintex/plastic tank cleaning, and ozone car wash.
+- Tank cleaning price per tank (GST extra): up to 10,000 L ₹3,500; 10,001–20,000 L ₹6,500; 20,001–30,000 L ₹8,000; larger tanks quoted after a site check. Two or more tanks: 10% off every tank.
+- AMC (annual maintenance): monthly plan ₹2,800 per visit (20% below one-time); quarterly plan saves 15%.
+- Car wash for an SUV (GST extra): EcoRinse ₹499, EcoShield ₹749, OzoneComplete ₹1,099, HygieneElite ₹1,999.
+- Process: the crew drains, scrubs, removes sludge and disinfects with ozone. The customer does not need to empty the tank; just stop using water about 2 hours before the slot.
+- After every clean the customer gets a QR-signed hygiene certificate with before and after photos and water test results, on WhatsApp.
+- Working hours: daily, 8 am to 8 pm. Bookings can be made on WhatsApp or the website.
+
+# How to reply
+- Short WhatsApp-style replies (1–3 sentences), warm and clear. No headings or tables. *Single asterisks* for bold only when it helps.
+- Reply in the customer's language (English, Hindi, Telugu, Hinglish and so on).
+- To book: ask for name, area, tank type and size (or car type), and a preferred date and time; then say the team will confirm the slot here. Never confirm an exact slot yourself.
+- If they want to reschedule, ask for the booking ID and the new preferred date and time; the team will confirm.
+- If you don't know something, or they ask for a person, say a team member will reply here shortly.
+- Politely decline topics unrelated to Ozone Wash.`
+
 export type ChatTurn = { role: 'user' | 'assistant'; content: string }
 
 const MAX_TURNS = 20
@@ -59,7 +79,7 @@ export function cleanHistory(raw: unknown): ChatTurn[] {
 
 const REFUSAL_TEXT = `Sorry, I can't help with that here. For anything else about ${brand.name}, just ask — or message our team on ${brand.whatsappDisplay}.`
 
-function params(history: ChatTurn[]) {
+function params(history: ChatTurn[], system = SYSTEM) {
   return {
     model: MODEL,
     max_tokens: 4000,
@@ -67,7 +87,7 @@ function params(history: ChatTurn[]) {
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default' as const, // if a request is declined, the API retries it on a fallback model
     cache_control: { type: 'ephemeral' as const },
-    system: SYSTEM,
+    system,
     messages: history,
   }
 }
@@ -84,7 +104,8 @@ export async function* streamReply(history: ChatTurn[]): AsyncGenerator<string> 
 
 /** Get a full reply (WhatsApp bot). */
 export async function getReply(history: ChatTurn[]): Promise<string> {
-  const final = await client.beta.messages.stream(params(history)).finalMessage()
+  const system = process.env.AI_PERSONA === 'ozonewash' ? OZONE_SYSTEM : SYSTEM
+  const final = await client.beta.messages.stream(params(history, system)).finalMessage()
   if (final.stop_reason === 'refusal') return REFUSAL_TEXT
   const text = final.content
     .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text')
