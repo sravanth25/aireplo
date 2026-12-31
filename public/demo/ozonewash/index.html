@@ -319,7 +319,7 @@ td{padding:12px 16px;border-top:1px solid #f0f2f4}
               <button class="sendbtn" id="lvCheck" style="height:38px">Connect</button>
             </div>
             <div id="lvConn" class="hint" style="margin-top:10px"></div>
-            <div class="hint" style="margin-top:6px">The demo inbox shows live WhatsApp chats only for numbers you enter here or book with. <u style="cursor:pointer" onclick="localStorage.removeItem('lvPhones');$('#lvTo').value='';localStorage.removeItem('lvTo');toast('Saved numbers cleared')">Clear saved numbers</u></div>
+            <label class="hint" style="margin-top:8px;display:flex;gap:7px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="lvOnlyDemo" style="margin-top:2px"><span>The demo inbox shows every WhatsApp chat on your number from the last 48 hours. Tick to show <b>only numbers used in this demo</b> (use this in front of a client). <u style="cursor:pointer" onclick="event.preventDefault();localStorage.removeItem('lvPhones');$('#lvTo').value='';localStorage.removeItem('lvTo');toast('Saved numbers cleared')">Clear saved numbers</u></span></label>
           </div>
           <div class="box">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3>2 · Utility flow <span class="pill g">Utility</span></h3><button class="sendbtn" id="lvFlow">▶ Run full flow</button></div>
@@ -577,6 +577,7 @@ const lvVals=k=>[...document.querySelectorAll(`input[data-k="${k}"]`)].map(x=>x.
 function lvPreview(k){const t=LIVE[k];$('#lvPrev').innerHTML=esc(t.text(lvVals(k))).replace(/\*([^*]+)\*/g,'<b>$1</b>')+(t.btns||[]).map(b=>`<div class="btn">${esc(b)}</div>`).join('')}
 $('#v-live').addEventListener('input',e=>{if(e.target.dataset.k)lvPreview(e.target.dataset.k)})
 $('#v-live').addEventListener('focusin',e=>{const s=e.target.closest('.step');if(s)lvPreview(s.dataset.k)})
+$('#lvOnlyDemo').checked=localStorage.getItem('lvOnlyDemo')==='1';$('#lvOnlyDemo').onchange=e=>{localStorage.setItem('lvOnlyDemo',e.target.checked?'1':'0');location.reload()}
 $('#lvPin').value=localStorage.getItem('lvPin')||'';$('#lvTo').value=localStorage.getItem('lvTo')||''
 function lvLog(cls,html){const l=$('#lvLog');if(l.firstElementChild&&l.firstElementChild.textContent==='Nothing sent yet.')l.innerHTML='';l.insertAdjacentHTML('afterbegin',`<div class="${cls}"><b>${now()}</b> · ${html}</div>`)}
 $('#lvCheck').onclick=async()=>{if($('#lvTo').value.trim())rememberPhone($('#lvTo').value);
@@ -625,10 +626,11 @@ async function pollReal(){
   if(polling||!(localStorage.getItem('lvPin')&&localStorage.getItem('lvOk'))){if(!localStorage.getItem('lvOk'))setBadge(null);return}
   const phones=[...new Set([...chats.filter(c=>c.phone).map(c=>normP(c.phone)),normP($('#lvTo').value),...livePhones()].filter(p=>p.length>=11))]
   setBadge(realOk===false?false:true)
-  if(!phones.length)return
+  const onlyDemo=localStorage.getItem('lvOnlyDemo')==='1'
+  if(onlyDemo&&!phones.length)return
   polling=true
   try{
-    const r=await fetch('/api/demo-inbox?pin='+encodeURIComponent(localStorage.getItem('lvPin'))+'&phones='+phones.join(','),{cache:'no-store'})
+    const r=await fetch('/api/demo-inbox?pin='+encodeURIComponent(localStorage.getItem('lvPin'))+(onlyDemo?'':'&recent=1')+'&phones='+phones.join(','),{cache:'no-store'})
     const d=await r.json().catch(()=>({ok:false}))
     if(!d.ok){realOk=false;setBadge(false,d.error);return}
     realOk=true;setBadge(true)

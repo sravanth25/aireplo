@@ -2,11 +2,11 @@
 // Lets a demo page (aireplo.si/demo/...) show the REAL WhatsApp conversation with the people
 // you're demoing to, and reply to them. Protected by DEMO_PIN.
 //
-// Privacy: it only returns chats for the phone numbers the demo page asks for (numbers typed
-// into that demo), never the full inbox, so other customers of the demo number never appear.
+// Privacy: by default the demo page asks for recent chats (last 48 hours). With the page's
+// "only numbers used in this demo" switch on, it asks only for the numbers typed into the demo.
 //
 // GET  ?health=1                                → counts and last inbound time (no PIN, no personal data)
-// GET  ?pin=…&phones=919876543210,91…   → { ok, chats: [{ phone, name, canReply, botPaused, messages }] }
+// GET  ?pin=…&recent=1&phones=91…               → { ok, chats: [{ phone, name, canReply, botPaused, messages }] }
 // POST { pin, action: 'send', phone, text }      → sends a WhatsApp reply (within the 24-hour window)
 // POST { pin, action: 'bot', phone, paused }     → pause / resume the auto-reply for that chat
 
@@ -40,7 +40,13 @@ export async function onRequestGet({ request, env }: Ctx) {
   }
   const s = await setup(env, url.searchParams.get('pin'))
   if ('denied' in s) return s.denied
-  const phones = [...new Set((url.searchParams.get('phones') ?? '').split(',').map(normalisePhone).filter((p): p is string => !!p))].slice(0, 20)
+  let phones = [...new Set((url.searchParams.get('phones') ?? '').split(',').map(normalisePhone).filter((p): p is string => !!p))].slice(0, 20)
+  // recent=1: every chat with activity in the last 48 hours (default on the demo page)
+  if (url.searchParams.get('recent') === '1') {
+    const since = Date.now() - 48 * 3600 * 1000
+    const recent = (await s.store.contacts()).filter((c) => c.lastMessageAt && new Date(c.lastMessageAt).getTime() > since).map((c) => c.phone)
+    phones = [...new Set([...recent, ...phones])].slice(0, 30)
+  }
   const chats = await Promise.all(
     phones.map(async (phone) => {
       const [contact, messages] = await Promise.all([s.store.contact(phone), s.store.messages(phone)])
