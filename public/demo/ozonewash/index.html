@@ -319,6 +319,7 @@ td{padding:12px 16px;border-top:1px solid #f0f2f4}
               <button class="sendbtn" id="lvCheck" style="height:38px">Connect</button>
             </div>
             <div id="lvConn" class="hint" style="margin-top:10px"></div>
+            <div class="hint" style="margin-top:6px">The demo inbox shows live WhatsApp chats only for numbers you enter here or book with. <u style="cursor:pointer" onclick="localStorage.removeItem('lvPhones');$('#lvTo').value='';localStorage.removeItem('lvTo');toast('Saved numbers cleared')">Clear saved numbers</u></div>
           </div>
           <div class="box">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3>2 · Utility flow <span class="pill g">Utility</span></h3><button class="sendbtn" id="lvFlow">▶ Run full flow</button></div>
@@ -520,7 +521,7 @@ $('#bform').onsubmit=async e=>{e.preventDefault()
   const c=newBooking(d,true)
   const live=$('#bLive').checked
   e.target.innerHTML=`<div class="done"><div class="big">✅</div><h3 style="color:#0c4a6e;font-size:20px;margin-top:6px">Booking received, ${esc(c.first)}!</h3><p style="color:#475569;margin-top:6px">Booking ID <b>${c.rid}</b> · ${esc(c.slot)}<br>${live?'Check WhatsApp: your confirmation is on its way.':'The confirmation goes to your WhatsApp.'}</p><button type="button" class="bookbtn" style="margin-top:16px;padding:0 22px" onclick="show('inbox');openChat(chats.find(x=>x.rid==='${c.rid}'))">See it in the admin dashboard →</button><br><button type="button" style="margin-top:10px;color:#0284c7;font-weight:700" onclick="location.reload()">Make another booking</button></div>`
-  if(live&&d.phone&&liveReady())liveEvent('booking.created',c)
+  if(live&&d.phone&&liveReady()){rememberPhone(d.phone);liveEvent('booking.created',c)}
 }
 document.addEventListener('visibilitychange',liveReady)
 
@@ -578,7 +579,7 @@ $('#v-live').addEventListener('input',e=>{if(e.target.dataset.k)lvPreview(e.targ
 $('#v-live').addEventListener('focusin',e=>{const s=e.target.closest('.step');if(s)lvPreview(s.dataset.k)})
 $('#lvPin').value=localStorage.getItem('lvPin')||'';$('#lvTo').value=localStorage.getItem('lvTo')||''
 function lvLog(cls,html){const l=$('#lvLog');if(l.firstElementChild&&l.firstElementChild.textContent==='Nothing sent yet.')l.innerHTML='';l.insertAdjacentHTML('afterbegin',`<div class="${cls}"><b>${now()}</b> · ${html}</div>`)}
-$('#lvCheck').onclick=async()=>{
+$('#lvCheck').onclick=async()=>{if($('#lvTo').value.trim())rememberPhone($('#lvTo').value);
   const pin=$('#lvPin').value.trim();localStorage.setItem('lvPin',pin);localStorage.setItem('lvTo',$('#lvTo').value.trim())
   $('#lvConn').textContent='Checking…'
   try{const r=await fetch('/api/demo-send?pin='+encodeURIComponent(pin));const d=await r.json()
@@ -611,6 +612,8 @@ $('#lvFlow').onclick=async()=>{const b=$('#lvFlow');b.disabled=true
 const normP=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===11&&d[0]==='0')d=d.slice(1);if(d.length===10)d='91'+d;return d}
 const tm=iso=>new Date(iso).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}).toUpperCase()
 const pageStart=Date.now()
+const livePhones=()=>{try{return JSON.parse(localStorage.getItem('lvPhones')||'[]')}catch{return[]}}
+function rememberPhone(p){const n=normP(p);if(n.length<11)return;const l=livePhones().filter(x=>x!==n);l.unshift(n);localStorage.setItem('lvPhones',JSON.stringify(l.slice(0,10)))}
 function isLive(c){return !!(c&&c.phone&&localStorage.getItem('lvPin')&&localStorage.getItem('lvOk'))}
 function realChatFor(phone,name){
   let c=chats.find(x=>x.phone&&normP(x.phone)===phone)
@@ -620,7 +623,7 @@ let polling=false,realOk=null
 function setBadge(ok,msg){const b=$('#liveBadge');if(!b)return;b.className='pill '+(ok?'g':ok===false?'o':'n');b.textContent=ok?'● Live WhatsApp':ok===false?'Live inbox off':'Sample data';b.title=msg||''}
 async function pollReal(){
   if(polling||!(localStorage.getItem('lvPin')&&localStorage.getItem('lvOk'))){if(!localStorage.getItem('lvOk'))setBadge(null);return}
-  const phones=[...new Set([...chats.filter(c=>c.phone).map(c=>normP(c.phone)),normP($('#lvTo').value)].filter(p=>p.length>=11))]
+  const phones=[...new Set([...chats.filter(c=>c.phone).map(c=>normP(c.phone)),normP($('#lvTo').value),...livePhones()].filter(p=>p.length>=11))]
   setBadge(realOk===false?false:true)
   if(!phones.length)return
   polling=true
