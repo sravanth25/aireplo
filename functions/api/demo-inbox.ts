@@ -5,6 +5,7 @@
 // Privacy: it only returns chats for the phone numbers the demo page asks for (numbers typed
 // into that demo), never the full inbox, so other customers of the demo number never appear.
 //
+// GET  ?health=1                                → counts and last inbound time (no PIN, no personal data)
 // GET  ?pin=…&phones=919876543210,91…   → { ok, chats: [{ phone, name, canReply, botPaused, messages }] }
 // POST { pin, action: 'send', phone, text }      → sends a WhatsApp reply (within the 24-hour window)
 // POST { pin, action: 'bot', phone, paused }     → pause / resume the auto-reply for that chat
@@ -27,6 +28,16 @@ async function setup(env: Env, pin: string | null) {
 
 export async function onRequestGet({ request, env }: Ctx) {
   const url = new URL(request.url)
+  // Health check without the PIN: counts and times only, no numbers or message text
+  if (url.searchParams.get('health') === '1') {
+    const raw = env as unknown as Record<string, unknown>
+    if (!raw.DB) return json({ ok: true, db: false })
+    useEnv(raw)
+    const { store } = await import('../../server/store')
+    const contacts = await store.contacts()
+    const lastIn = contacts.map((c) => c.lastInboundAt).filter(Boolean).sort().pop() ?? null
+    return json({ ok: true, db: true, contacts: contacts.length, withInbound: contacts.filter((c) => c.lastInboundAt).length, lastInboundAt: lastIn, now: new Date().toISOString() })
+  }
   const s = await setup(env, url.searchParams.get('pin'))
   if ('denied' in s) return s.denied
   const phones = [...new Set((url.searchParams.get('phones') ?? '').split(',').map(normalisePhone).filter((p): p is string => !!p))].slice(0, 20)
