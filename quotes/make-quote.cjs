@@ -26,7 +26,7 @@ const q = {
     ['Broadcasts, training & support', 'Send approved offers and reminders to your customer list with delivery and read reports. Team training call and 30 days of support after go-live.'],
   ],
   deliverables: ['WhatsApp Business API live on your number', 'Your own Meta app & business portfolio (you own both)', '5 Meta-approved templates', 'Website form + WhatsApp leads in one dashboard', 'Team login to the dashboard and inbox'],
-  timeline: [['Day 1', 'Kick-off call, documents and Facebook access'], ['Day 2–3', 'Meta Business, developer app and number connection'], ['Day 3–4', 'Templates submitted; dashboard and website form connected'], ['Day 5', 'Testing, team training and go-live']],
+  timeline: [['Day 1–2', 'Kick-off call, documents and Facebook access'], ['Day 3–5', 'Meta Business, developer app and number connection'], ['Day 5–8', 'Templates approved; dashboard and website form connected'], ['Day 8–10', 'Testing, team training and go-live']],
   needFromClient: ['Facebook account with admin access to the Ozone Wash page', 'Business document for Meta verification (GST, Udyam, trade licence or shop establishment)', 'The phone number to use. Your current number can stay on the WhatsApp Business app using Meta’s coexistence option, or use a new number', 'Logo and the website admin access (or your developer’s contact) for connecting the form'],
   addons: [['AI agent that replies 24/7 in Telugu, Hindi & English (prices, slots, FAQs)', '₹4,999 one-time'], ['Extra chatbot flow (e.g. tank-size price calculator)', '₹499 each'], ['5 more message templates', '₹499 per pack'], ['Care plan: hosting, Meta API updates & support', '₹999 / month']],
 }
@@ -118,7 +118,7 @@ li:before{content:'';position:absolute;left:0;top:2mm;width:2mm;height:2mm;borde
 <div class="page">
   <div class="two" style="margin-top:2mm">
     <div><h2 style="margin-top:0">What you get</h2><ul>${q.deliverables.map((d) => `<li>${d}</li>`).join('')}</ul></div>
-    <div><h2 style="margin-top:0">Timeline: live in 5 working days</h2><div class="tl">${q.timeline.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>
+    <div><h2 style="margin-top:0">Timeline: live in 7–10 working days</h2><div class="tl">${q.timeline.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>
     <p style="font-size:8.5pt;color:#5b6573;margin-top:2mm">Starts once we receive the items below. Meta’s reviews can occasionally take longer; we follow up with Meta for you.</p></div>
   </div>
 
