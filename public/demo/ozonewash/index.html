@@ -262,6 +262,7 @@ td{padding:12px 16px;border-top:1px solid #f0f2f4}
     <section class="view" id="v-inbox">
       <div class="list">
         <div class="list-head"><div><div class="h" style="font-size:19px">Chats</div><div style="color:var(--mut);font-size:12.5px"><span id="cnt"></span> chats · <b id="unr" style="color:#1f2933"></b> unread</div></div><span id="liveBadge" class="pill n" style="font-size:11px">Sample data</span></div>
+        <div id="liveBar" style="margin:0 16px 10px;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.4"></div>
         <div class="filters" id="filters"><button class="on" data-f="all">All</button><button data-f="unread">Unread</button><button data-f="bot">Bot</button><button data-f="human">Team</button></div>
         <div class="chats" id="chats"></div>
       </div>
@@ -621,19 +622,25 @@ function realChatFor(phone,name){
   if(!c){c=mk({name:name||('+'+phone),service:'WhatsApp enquiry',tank:'-',area:'-',slot:'-',src:'WhatsApp',tag:['WhatsApp','g'],status:'New',phone});c.first=c.name.split(' ')[0];c.msgs=[L.sys('💬 Real WhatsApp chat with +'+phone)];chats.unshift(c);renderBoard()}
   return c}
 let polling=false,realOk=null
+function setBar(state,msg){const el=$('#liveBar');if(!el)return
+  if(state==='live'){el.style.cssText+=';background:#e9f9ef;color:#14532d';el.innerHTML='● <b>Live WhatsApp connected</b> · '+esc(msg)}
+  else{el.style.cssText+=';background:#fff7ed;color:#7c2d12';el.innerHTML=(state==='error'?'⚠️ <b>Live inbox error:</b> '+esc(msg)+'<br>':'<b>Showing sample chats.</b> Enter your demo PIN to show real WhatsApp chats:<br>')+'<span style="display:flex;gap:6px;margin-top:6px"><input id="barPin" type="password" placeholder="Demo PIN" style="flex:1;min-width:0;height:32px;border:1px solid #fed7aa;border-radius:8px;padding:0 9px;font:inherit"><button id="barGo" style="background:#16a34a;color:#fff;font-weight:700;border-radius:8px;padding:0 12px">Connect</button></span>'
+    $('#barGo').onclick=()=>{$('#lvPin').value=$('#barPin').value;$('#lvCheck').click();setTimeout(pollReal,1500)}
+    $('#barPin').onkeydown=e=>{if(e.key==='Enter')$('#barGo').click()}}}
 function setBadge(ok,msg){const b=$('#liveBadge');if(!b)return;b.className='pill '+(ok?'g':ok===false?'o':'n');b.textContent=ok?'● Live WhatsApp':ok===false?'Live inbox off':'Sample data';b.title=msg||''}
 async function pollReal(){
-  if(polling||!(localStorage.getItem('lvPin')&&localStorage.getItem('lvOk'))){if(!localStorage.getItem('lvOk'))setBadge(null);return}
+  if(polling)return
+  if(!(localStorage.getItem('lvPin')&&localStorage.getItem('lvOk'))){setBadge(null);if(!$('#barPin'))setBar('off');return}
   const phones=[...new Set([...chats.filter(c=>c.phone).map(c=>normP(c.phone)),normP($('#lvTo').value),...livePhones()].filter(p=>p.length>=11))]
   setBadge(realOk===false?false:true)
   const onlyDemo=localStorage.getItem('lvOnlyDemo')==='1'
-  if(onlyDemo&&!phones.length)return
+  if(onlyDemo&&!phones.length){setBar('live','only numbers used in this demo · none yet');return}
   polling=true
   try{
     const r=await fetch('/api/demo-inbox?pin='+encodeURIComponent(localStorage.getItem('lvPin'))+(onlyDemo?'':'&recent=1')+'&phones='+phones.join(','),{cache:'no-store'})
     const d=await r.json().catch(()=>({ok:false}))
-    if(!d.ok){realOk=false;setBadge(false,d.error);return}
-    realOk=true;setBadge(true)
+    if(!d.ok){realOk=false;setBadge(false,d.error);if(r.status===401)localStorage.removeItem('lvOk');if(!$('#barPin'))setBar('error',d.error);return}
+    realOk=true;setBadge(true);setBar('live',(d.chats.length?d.chats.length+' real chat'+(d.chats.length>1?'s':''):'no WhatsApp messages in the last 48 hours yet')+(onlyDemo?' (demo numbers only)':'')+' · checked '+now())
     for(const ch of d.chats){
       const c=realChatFor(ch.phone,ch.name);c.real=true;c.canReply=ch.canReply;c.bot=!ch.botPaused;c.realIds=c.realIds||new Set()
       let changed=false
