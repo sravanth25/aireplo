@@ -15,6 +15,7 @@ export const json = (data: unknown, status = 200) =>
 // Meta error codes we're most likely to hit, in plain words
 const HINTS: Record<number, string> = {
   190: 'The access token has expired or is wrong. Make a new token and update WHATSAPP_TOKEN in Cloudflare.',
+  131037: 'Meta has not approved this number’s display name yet, so it cannot send any message. Check WhatsApp Manager → Phone numbers → Display name, or use Meta’s test number for the demo.',
   131030: 'This phone number is not on the test number’s allowed list. Add it in Meta → WhatsApp → API Setup → “To”.',
   132001: 'This template does not exist in this language, or is not approved yet. Check WhatsApp Manager → Message templates.',
   132000: 'The number of variables does not match the template. Check the template’s {{1}}, {{2}}… fields.',
