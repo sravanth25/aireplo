@@ -40,7 +40,27 @@ export const isConfigured = (env: Env) => Boolean(env.WHATSAPP_TOKEN && env.WHAT
 
 export type SendResult = { ok: true; id: string; to: string } | { ok: false; code: number; error: string; detail?: string }
 
+/** Record a template send in the diagnostics (D1 only). Never throws. */
+async function diagSend(env: Env, name: string, r: SendResult) {
+  try {
+    const raw = env as unknown as Record<string, unknown>
+    if (!raw.DB) return
+    const { useEnv } = await import('./_env')
+    useEnv(raw)
+    const { diag } = await import('../../server/store')
+    await diag(r.ok ? `template_accepted` : 'template_error', r.ok ? name : `${name}: ${r.code ?? ''} ${r.detail ?? r.error ?? ''}`)
+  } catch {
+    /* never break sending */
+  }
+}
+
 export async function sendTemplate(env: Env, to: string, name: string, params: string[], lang?: string): Promise<SendResult> {
+  const r = await sendTemplateRaw(env, to, name, params, lang)
+  await diagSend(env, name, r)
+  return r
+}
+
+async function sendTemplateRaw(env: Env, to: string, name: string, params: string[], lang?: string): Promise<SendResult> {
   const code = lang || (name === 'hello_world' ? 'en_US' : env.WHATSAPP_TEMPLATE_LANG || 'en')
   const clean = params.slice(0, 10).map((p) => String(p ?? '').replace(/\s+/g, ' ').trim().slice(0, 200) || '-')
   const res = await fetch(`${GRAPH}/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {

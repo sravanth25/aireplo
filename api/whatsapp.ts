@@ -76,6 +76,13 @@ export async function POST(request: Request, opts: { waitUntil?: (p: Promise<unk
   } catch {
     return new Response('ok')
   }
+  // Delivery reports for messages we sent (sent / delivered / read / failed)
+  for (const entry of (body as { entry?: { changes?: { value?: { statuses?: { status?: string; errors?: { code?: number; title?: string; message?: string; error_data?: { details?: string } }[] }[] } }[] }[] })?.entry ?? [])
+    for (const change of entry.changes ?? [])
+      for (const st of change.value?.statuses ?? []) {
+        const e = st.errors?.[0]
+        waitUntil(diag(`delivery_${st.status ?? 'unknown'}`, e ? `${e.code ?? ''} ${e.title ?? ''} ${e.error_data?.details ?? e.message ?? ''}`.trim() : ''))
+      }
   for (const { msg, name, to } of extractMessages(body)) {
     if (seen.has(msg.id)) continue
     seen.add(msg.id)
