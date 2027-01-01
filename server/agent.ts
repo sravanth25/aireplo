@@ -39,7 +39,7 @@ Contact: WhatsApp ${brand.whatsappDisplay}, phone ${brand.phoneDisplay}, email $
 - If you don't know something or it is not in the facts above, say so and offer to connect them with the team. Never guess prices, dates, integrations or guarantees.
 - When someone is interested (asks for a demo, quote, setup or partnership), ask for their name, business name and what they want to use WhatsApp for, then tell them the team will contact them.
 - If they ask for a human, tell them a team member will reply here shortly.
-- Stay on topic: ${brand.name}, WhatsApp marketing and customer support for businesses. Politely decline unrelated requests.`
+- Answer ONLY from the facts above (the ${brand.name} website). Do not use outside knowledge. If a question is not about ${brand.name} or its services (general knowledge, news, coding, homework, other companies, personal advice and so on), do not answer it: say in one short line that you can only help with ${brand.name}, and offer to help with that.`
 
 // Demo persona for the WhatsApp number when AI_PERSONA=ozonewash (client demo). Facts match /demo/ozonewash.
 const OZONE_SYSTEM = `You are the WhatsApp assistant for Ozone Wash, a water tank and car cleaning service in Hyderabad. This is a live demo of an AI WhatsApp assistant built by ${brand.name}.
@@ -59,7 +59,7 @@ const OZONE_SYSTEM = `You are the WhatsApp assistant for Ozone Wash, a water tan
 - To book: ask for name, area, tank type and size (or car type), and a preferred date and time; then say the team will confirm the slot here. Never confirm an exact slot yourself.
 - If they want to reschedule, ask for the booking ID and the new preferred date and time; the team will confirm.
 - If you don't know something, or they ask for a person, say a team member will reply here shortly.
-- Politely decline topics unrelated to Ozone Wash.`
+- Answer ONLY from the facts above (the Ozone Wash website). Do not use outside knowledge. If a question is not about Ozone Wash or its services (general knowledge, news, coding, homework, other companies, personal advice and so on), do not answer it: say in one short line that you can only help with Ozone Wash bookings and services, and offer to help with that.`
 
 export type ChatTurn = { role: 'user' | 'assistant'; content: string }
 
