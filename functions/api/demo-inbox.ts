@@ -52,7 +52,14 @@ export async function onRequestGet({ request, env }: Ctx) {
       const j = r ? await r.json().catch(() => null) : null
       number = j?.error ? { error: String(j.error.message ?? '').slice(0, 200) } : j
     }
-    return json({ ok: true, db: true, aiKey: !!env.ANTHROPIC_API_KEY, persona: env.AI_PERSONA ?? 'aireplo', lastBotReply, number, botPaused: latest?.botPaused ?? null, steps, contacts: contacts.length, withInbound: contacts.filter((c) => c.lastInboundAt).length, lastInboundAt: lastIn, now: new Date().toISOString() })
+    // Template approval status (names and status only)
+    let templates: unknown = null
+    if (env.WHATSAPP_TOKEN && env.WHATSAPP_WABA_ID) {
+      const r = await fetch(`https://graph.facebook.com/v23.0/${env.WHATSAPP_WABA_ID}/message_templates?fields=name,status,category,language&limit=100`, { headers: { Authorization: `Bearer ${env.WHATSAPP_TOKEN}` } }).catch(() => null)
+      const j = r ? await r.json().catch(() => null) : null
+      templates = j?.error ? { error: String(j.error.message ?? '').slice(0, 200) } : (j?.data ?? []).map((t: Record<string, string>) => `${t.name} · ${t.language} · ${t.category} · ${t.status}`)
+    }
+    return json({ ok: true, db: true, aiKey: !!env.ANTHROPIC_API_KEY, persona: env.AI_PERSONA ?? 'aireplo', lastBotReply, number, templates, botPaused: latest?.botPaused ?? null, steps, contacts: contacts.length, withInbound: contacts.filter((c) => c.lastInboundAt).length, lastInboundAt: lastIn, now: new Date().toISOString() })
   }
   const s = await setup(env, url.searchParams.get('pin'))
   if ('denied' in s) return s.denied
