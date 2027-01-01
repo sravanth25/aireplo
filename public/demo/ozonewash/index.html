@@ -360,7 +360,7 @@ const TPL={
   crew_on_the_way:{cat:'Utility',c:'g',sent:1108,read:91,body:d=>`Hi ${d.first}, our Ozone Wash crew is on the way for booking ${d.rid} and will reach you by <b>${d.eta||'10:30 AM'}</b>. Please keep the tank area accessible.`,raw:'Hi {{1}}, our Ozone Wash crew is on the way for booking {{2}} and will reach you by {{3}}. Please keep the tank area accessible.',btns:['📞 Call crew']},
   certificate_ready:{cat:'Utility',c:'g',sent:986,read:96,body:d=>`Your cleaning for booking ${d.rid} is complete 💧 Water was tested before and after. Your <b>QR-signed hygiene certificate</b> with before and after photos is ready.`,raw:'Your cleaning for booking {{1}} is complete 💧 Water was tested before and after. Your QR-signed hygiene certificate with before and after photos is ready.',btns:['📄 View certificate','⭐ Rate us']},
   next_clean_reminder:{cat:'Marketing',c:'b',sent:2430,read:78,body:d=>`<b>Time for your next tank clean</b><br><br>Hi ${d.first}, it has been 3 months since your last tank clean. Book this week and get a free anti-algae treatment.`,raw:'Time for your next tank clean · Hi {{1}}, it has been 3 months since your last tank clean. Book this week and get a free anti-algae treatment.',btns:['📅 Book now','Stop promotions']},
-  login_otp:{cat:'Authentication',c:'o',sent:3612,read:99,body:()=>`<b>${Math.floor(100000+Math.random()*900000)}</b> is your Ozone Wash login code. For your security, do not share this code.`,raw:'{{1}} is your Ozone Wash login code. For your security, do not share this code.',btns:['Copy code']},
+  amc_visit_due:{cat:'Utility',c:'g',sent:412,read:93,body:d=>`Hi ${d&&d.first||'Kiran'}, your next AMC tank clean is due this week 💧 Reply with a convenient day, or tap below to pick a slot.`,raw:'Hi {{1}}, your next AMC tank clean is due this week 💧 Reply with a convenient day, or tap below to pick a slot.',btns:['Pick a slot']},
 }
 
 let rid=10482
@@ -549,7 +549,7 @@ function renderBC(){
 }
 $('#newbc').onclick=()=>{
   $('#mtitle').textContent='New broadcast'
-  $('#mbody').innerHTML='<p style="color:var(--mut);font-size:13px">Pick a template and an audience.</p>'+[['next_clean_reminder','Customers · last clean 90+ days ago · 1,850'],['certificate_ready','Customers cleaned this week · 64'],['login_otp','Test send · 1']].map(([k,a])=>`<button class="opt" data-bc="${k}" data-a="${a}"><code style="font-weight:700">${k}</code><p>Audience: ${a}</p></button>`).join('')
+  $('#mbody').innerHTML='<p style="color:var(--mut);font-size:13px">Pick a template and an audience.</p>'+[['next_clean_reminder','Customers · last clean 90+ days ago · 1,850'],['certificate_ready','Customers cleaned this week · 64'],['amc_visit_due','AMC customers due this week · 38']].map(([k,a])=>`<button class="opt" data-bc="${k}" data-a="${a}"><code style="font-weight:700">${k}</code><p>Audience: ${a}</p></button>`).join('')
   $('#modal').classList.add('on')}
 $('#mbody').addEventListener('click',e=>{const b=e.target.closest('[data-bc]');if(!b)return;const n=parseInt(b.dataset.a.split('·').pop().replace(/,/g,''))||1;BC.unshift([b.dataset.bc.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()),b.dataset.a.split('·')[0].trim(),n,'—',['o','Sending…']]);renderBC();$('#modal').classList.remove('on');toast(`<b>Broadcast started</b> · sending to ${n.toLocaleString('en-IN')} customers`);setTimeout(()=>{BC[0][3]='0%';BC[0][4]=['g','Sent'];renderBC()},2500)})
 
