@@ -82,7 +82,7 @@ These formats are accepted: `9876543210`, `+91 98765 43210` and `919876543210`. 
 | `200` | Sent: `{ "ok": true, "id": "wamid…", "to": "+919876543210", "event": "booking.created", "template": "booking_confirmation" }` |
 | `400` | Something is missing or wrong in your request. `error` says what, e.g. `"Missing: booking.eta."` |
 | `401` | The key is missing or wrong. |
-| `502` | WhatsApp (Meta) did not accept the message. `error` explains why, e.g. the template is not approved yet. |
+| `424` | WhatsApp (Meta) did not accept the message. `error` explains why, e.g. the template is not approved yet. |
 | `503` | The webhook is not set up on our side yet. |
 
 Retries:

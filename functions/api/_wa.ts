@@ -137,5 +137,5 @@ export async function sendBookingEvent(env: Env, e: BookingEvent) {
   const params = def.params(e)
   const r = await sendTemplate(env, to, def.template, params)
   if (r.ok) await logTemplate(env, r.to, def.template, params, r.id)
-  return { status: r.ok ? 200 : 502, body: { ...r, event: e.event, template: def.template } }
+  return { status: r.ok ? 200 : 424, body: { ...r, event: e.event, template: def.template } }
 }

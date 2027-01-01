@@ -60,7 +60,7 @@ export async function onRequestPost({ request, env }: Ctx) {
   const params = (Array.isArray(body.params) ? body.params : []).map((p) => String(p ?? ''))
   const r = await sendTemplate(env, to, template, params, lang)
   if (r.ok) await logTemplate(env, r.to, template, params, r.id)
-  return json(r, r.ok ? 200 : 502)
+  return json(r, r.ok ? 200 : 424)
 }
 
 export async function onRequestGet({ request, env }: Ctx) {
@@ -71,6 +71,6 @@ export async function onRequestGet({ request, env }: Ctx) {
     headers: { Authorization: `Bearer ${env.WHATSAPP_TOKEN}` },
   })
   const data = (await res.json().catch(() => ({}))) as { data?: { name: string; status: string; category: string; language: string }[]; error?: { message?: string } }
-  if (!res.ok) return json({ ok: false, error: data.error?.message ?? 'Could not read templates.' }, 502)
+  if (!res.ok) return json({ ok: false, error: data.error?.message ?? 'Could not read templates.' }, 424)
   return json({ ok: true, templates: (data.data ?? []).filter((t) => ALLOWED.has(t.name)) })
 }

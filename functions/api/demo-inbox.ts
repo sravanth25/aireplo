@@ -111,7 +111,11 @@ export async function onRequestPost({ request, env }: Ctx) {
       return json({ ok: false, code: 'window', error: 'WhatsApp only allows a free-form reply within 24 hours of the customer’s last message. Ask them to reply first, or send a template.' }, 409)
     const { sendText } = await import('../../server/whatsapp')
     const sent = await sendText(phone, text)
-    if (!sent.ok) return json({ ok: false, error: 'WhatsApp did not accept the message. Check the access token and number.' }, 502)
+    if (!sent.ok) {
+      const code = /"code":\s*(\d+)/.exec(String(sent.error ?? ''))?.[1]
+      const why = code === '131037' ? 'Meta has not approved this number’s display name yet, so it cannot send messages.' : `WhatsApp did not accept the message${code ? ` (error ${code})` : ''}.`
+      return json({ ok: false, code, error: why }, 424)
+    }
     await s.store.saveOutbound({ phone, sender: 'agent', body: text, waId: sent.id })
     await s.store.setFlags(phone, { botPaused: true, needsHuman: false }) // a person is handling it now
     return json({ ok: true })
